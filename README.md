@@ -9,7 +9,7 @@
   <br />
   <br />
 
-  <h2 align="center">Drew hays - Personal Portfolio Website</h2>
+  <h2 align="center">Nitesh Yadav - Personal Portfolio Website</h2>
 
   Drew hays is a fully responsive personal portfolio website, <br />Responsive for all devices, build using HTML, CSS, and JavaScript.
 
