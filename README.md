@@ -1,54 +1,38 @@
-<div align="center">
-  
-  ![GitHub repo size](https://img.shields.io/github/repo-size/codewithsadee/drew-hays-personal-portfolio)
-  ![GitHub stars](https://img.shields.io/github/stars/codewithsadee/drew-hays-personal-portfolio?style=social)
-  ![GitHub forks](https://img.shields.io/github/forks/codewithsadee/drew-hays-personal-portfolio?style=social)
-[![Twitter Follow](https://img.shields.io/twitter/follow/codewithsadee_?style=social)](https://twitter.com/intent/follow?screen_name=codewithsadee_)
-  [![YouTube Video Views](https://img.shields.io/youtube/views/lzledoZLFBQ?style=social)](https://youtu.be/lzledoZLFBQ)
+# Nitesh Yadav - Product Engineer Portfolio
 
-  <br />
-  <br />
+Personal portfolio website for Nitesh Yadav, a product engineer focused on business technology, custom CRM platforms, AI automation, and web applications.
 
-  <h2 align="center">Nitesh Yadav - Personal Portfolio Website</h2>
+**Live website:** [w3share.dev](https://w3share.dev/)
 
-  Drew hays is a fully responsive personal portfolio website, <br />Responsive for all devices, build using HTML, CSS, and JavaScript.
+![Portfolio website desktop preview](./readme-images/desktop.png)
 
-  <a href="https://codewithsadee.github.io/drew-hays-personal-portfolio/"><strong>➥ Live Demo</strong></a>
+## Features
 
-</div>
+- Responsive portfolio layout for desktop and mobile
+- Project, service, skills, and testimonial sections
+- Downloadable CV and contact links
+- Search and social sharing metadata, sitemap, and robots file
 
-<br />
+## Built with
 
-### Demo Screeshots
+- HTML
+- CSS
+- Vanilla JavaScript
 
-![Drew hays Desktop Demo](./readme-images/desktop.png "Desktop Demo")
+## Run locally
 
-### Prerequisites
-
-Before you begin, ensure you have met the following requirements:
-
-* [Git](https://git-scm.com/downloads "Download Git") must be installed on your operating system.
-
-### Run Locally
-
-To run **Drew hays** locally, run this command on your git bash:
-
-Linux and macOS:
+This is a static website and does not require a package manager or build step. From the project directory, start a local HTTP server:
 
 ```bash
-sudo git clone https://github.com/codewithsadee/drew-hays-personal-portfolio.git
+python3 -m http.server 8000
 ```
 
-Windows:
+Then open [http://localhost:8000](http://localhost:8000).
 
-```bash
-git clone https://github.com/codewithsadee/drew-hays-personal-portfolio.git
-```
+## Contact
 
-### Contact
+Email: [write.niteshyadav@gmail.com](mailto:write.niteshyadav@gmail.com)
 
-If you want to contact with me you can reach me at [Twitter](https://www.twitter.com/codewithsadee).
+## License
 
-### License
-
-[MIT](https://choosealicense.com/licenses/mit/)
+See [LICENSE](./LICENSE).
