@@ -4,6 +4,8 @@ Portfolio website for Nitesh Yadav, showcasing product engineering work across w
 
 **Live site:** [developers.w3share.in](https://developers.w3share.in/)
 
+![Desktop preview of the portfolio](./readme-images/desktop.png)
+
 ## About
 
 The site presents selected projects, services, skills, testimonials, and a downloadable CV. It is a responsive static website built with HTML, CSS, and vanilla JavaScript.
