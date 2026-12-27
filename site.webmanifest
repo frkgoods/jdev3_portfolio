@@ -1,0 +1,26 @@
+{
+  "name": "Nitesh Yadav — w3share Dev Team",
+  "short_name": "NY.",
+  "description": "Full Stack Developer, Backend Engineer & AI Automation specialist leading w3share Dev Team.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0a3abd",
+  "icons": [
+    {
+      "src": "./favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

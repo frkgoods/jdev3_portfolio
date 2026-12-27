@@ -1,6 +1,6 @@
 Drew Hays - Get your product identity from me.
 
-This is a personal portfolio html template made by codewithsadee
+Portfolio built by w3share Dev Team
 
 
 
@@ -213,7 +213,7 @@ jobs@drew.com
 
 #---------- FOOTER ----------#
 
-Copyright & Design By @codewithsadee - 2022
+w3share Dev Team
 
 Back To Top
 
