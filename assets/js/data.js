@@ -575,25 +575,25 @@ window.PORTFOLIO_DATA = {
     {
       id: 'testi-damicore',
       quote: "It's been a really good experience working with the W3share team. They're always there whenever we have questions or need help, and they genuinely take the time to understand what we're trying to build. Special thanks to Nitesh, who's been really supportive, understands the product well, and always tries to find the right solution. Good people to work with, reliable, and focused on delivering value. I'm genuinely happy with their work and would happily recommend them.",
-      name: 'Amit Mehta',
+      name: 'Karan Verma',
       role: 'Founder, Damicore',
       website: 'https://damicore.com/',
       websiteLabel: 'damicore.com',
       caseStudyUrl: '#/projects/damicore-freelance-os',
       caseStudyLabel: 'Damicore Case Study →',
-      avatar: './assets/images/client-amit-mehta.jpg',
+      avatar: './assets/images/client-karan-verma.svg',
       rating: 5
     },
     {
       id: 'testi-pookielove',
       quote: "Partnering with Nitesh and the W3share team on PookieLove made building a thoughtful, privacy-first couple app genuinely smooth. They cared about the details—from the blind-reveal games and sealed notes to Hinglish support and reliable daily performance—and always stayed proactive with the right product solutions.",
-      name: 'Amit Mehta',
+      name: 'Karan Verma',
       role: 'Creator, PookieLove',
       website: 'https://play.google.com/store/apps/details?id=com.pookielove.app',
       websiteLabel: 'Google Play Store',
       caseStudyUrl: '#/projects/pookielove-couple-app',
       caseStudyLabel: 'PookieLove Case Study →',
-      avatar: './assets/images/client-amit-mehta.jpg',
+      avatar: './assets/images/client-karan-verma.svg',
       rating: 5
     },
     {
@@ -611,7 +611,7 @@ window.PORTFOLIO_DATA = {
   team: [
     {
       name: 'Nitesh Yadav',
-      role: 'Product Engineer · Full Stack & AI',
+      role: 'Product Engineer',
       bio: 'Turns real business bottlenecks into scalable CRMs, WhatsApp automation, MCP tools, and AI-powered products.',
       image: './assets/images/hero-banner.jpg?v=3',
       imagePos: 'center 20%',
@@ -623,40 +623,31 @@ window.PORTFOLIO_DATA = {
       ]
     },
     {
-      name: 'Rohan Verma',
-      role: 'Backend & Cloud Engineer',
-      bio: 'Builds resilient APIs, PostgreSQL data models, and zero-downtime AWS deployments.',
-      image: './assets/images/interview-1.jpg',
+      name: 'Kanishk Sharma',
+      role: 'React Native Developer',
+      bio: 'Builds smooth, reliable React Native apps that bring product ideas to life on both Android and iOS.',
+      image: './assets/images/team-kanishk-sharma.png',
       imagePos: 'center top',
-      skills: ['Python', 'AWS', 'PostgreSQL'],
-      socials: [
-        { icon: 'logo-linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/' },
-        { icon: 'logo-github', label: 'GitHub', url: 'https://github.com/' }
-      ]
+      skills: ['React Native', 'Android', 'iOS'],
+      socials: []
     },
     {
-      name: 'Ananya Sharma',
-      role: 'UI/UX & Product Designer',
-      bio: 'Crafts refined visual systems, editorial interfaces, and responsive product flows.',
-      image: './assets/images/interview-2.jpg',
+      name: 'Reepu Shah',
+      role: 'Mobile & iOS Developer',
+      bio: 'Crafts refined iOS and mobile apps with a native feel, fast performance, and thoughtful user experiences.',
+      image: './assets/images/team-reepu-shah.png',
       imagePos: 'center top',
-      skills: ['Figma', 'UI Systems', 'Prototyping'],
-      socials: [
-        { icon: 'logo-linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/' },
-        { icon: 'logo-dribbble', label: 'Dribbble', url: 'https://dribbble.com/' }
-      ]
+      skills: ['iOS', 'Mobile Apps', 'Native UX'],
+      socials: []
     },
     {
-      name: 'Karan Mehta',
-      role: 'Mobile & QA Engineer',
-      bio: 'Delivers smooth cross-platform apps, webhook integrations, and reliable release QA.',
-      image: './assets/images/interview-3.jpg',
+      name: 'Amit Mehta',
+      role: 'UI/UX & Full Stack',
+      bio: 'Designs clean, intuitive interfaces and user flows, backed by full stack development to bring them to life.',
+      image: './assets/images/client-amit-mehta.jpg',
       imagePos: 'center top',
-      skills: ['Flutter', 'REST APIs', 'Automation'],
-      socials: [
-        { icon: 'logo-linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/' },
-        { icon: 'logo-github', label: 'GitHub', url: 'https://github.com/' }
-      ]
+      skills: ['UI/UX', 'Product Design', 'Full Stack'],
+      socials: []
     }
   ],
 

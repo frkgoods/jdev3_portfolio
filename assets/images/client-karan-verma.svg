@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140">
+  <defs>
+    <linearGradient id="kvBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b2232"/>
+      <stop offset="100%" stop-color="#0d111a"/>
+    </linearGradient>
+  </defs>
+  <rect width="140" height="140" rx="70" fill="url(#kvBg)"/>
+  <text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" fill="#f5c542" font-family="Georgia, serif" font-size="52" font-weight="600" letter-spacing="2">KV</text>
+</svg>

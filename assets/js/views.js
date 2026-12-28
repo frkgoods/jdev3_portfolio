@@ -102,6 +102,35 @@
     };
   }
 
+  function renderTeamCards() {
+    return (data.team || []).map((m) => {
+      const initials = m.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
+      const avatar = m.image
+        ? `<img src="${u.escapeHtml(m.image)}" loading="lazy" decoding="async" alt="${u.escapeHtml(m.name)}" class="img-cover" style="object-position: ${u.escapeHtml(m.imagePos || 'center top')};">`
+        : `<span class="team-initials" aria-hidden="true">${u.escapeHtml(initials)}</span>`;
+      const socials = (m.socials || []).map((s) => `
+              <a href="${u.escapeHtml(s.url)}" ${s.url.startsWith('mailto:') ? '' : 'target="_blank" rel="noopener noreferrer"'} class="team-social-link" aria-label="${u.escapeHtml(m.name)} on ${u.escapeHtml(s.label)}" title="${u.escapeHtml(s.label)}">
+                <ion-icon name="${u.escapeHtml(s.icon)}" aria-hidden="true"></ion-icon>
+              </a>`).join('');
+
+      return `
+      <article class="team-card${m.featured ? ' is-lead' : ''}">
+        <figure class="team-avatar img-holder" style="--width: 4; --height: 5;">
+          ${avatar}
+        </figure>
+        <div class="team-body">
+          <p class="team-role">${u.escapeHtml(m.role)}</p>
+          <h3 class="title h5 team-name">${u.escapeHtml(m.name)}</h3>
+          <p class="team-bio">${u.escapeHtml(m.bio)}</p>
+          <div class="team-skills">
+            ${(m.skills || []).map((sk) => `<span class="tag-pill">${u.escapeHtml(sk)}</span>`).join('')}
+          </div>
+          ${socials ? `<div class="team-socials">${socials}</div>` : ''}
+        </div>
+      </article>`;
+    }).join('');
+  }
+
   /* Dynamic unique list of project industries for shared filter pills */
   function getProjectIndustries() {
     const seen = new Set();
@@ -527,26 +556,7 @@
 
     const firstTesti = data.testimonials[0];
 
-    const teamHtml = (data.team || []).map((m) => `
-      <article class="team-card${m.featured ? ' is-lead' : ''}">
-        <figure class="team-avatar img-holder" style="--width: 4; --height: 5;">
-          <img src="${u.escapeHtml(m.image)}" loading="lazy" decoding="async" alt="${u.escapeHtml(m.name)}" class="img-cover" style="object-position: ${u.escapeHtml(m.imagePos || 'center top')};">
-        </figure>
-        <div class="team-body">
-          <p class="team-role">${u.escapeHtml(m.role)}</p>
-          <h3 class="title h5 team-name">${u.escapeHtml(m.name)}</h3>
-          <p class="team-bio">${u.escapeHtml(m.bio)}</p>
-          <div class="team-skills">
-            ${(m.skills || []).map((sk) => `<span class="tag-pill">${u.escapeHtml(sk)}</span>`).join('')}
-          </div>
-          <div class="team-socials">
-            ${(m.socials || []).map((s) => `
-              <a href="${u.escapeHtml(s.url)}" ${s.url.startsWith('mailto:') ? '' : 'target="_blank" rel="noopener noreferrer"'} class="team-social-link" aria-label="${u.escapeHtml(m.name)} on ${u.escapeHtml(s.label)}" title="${u.escapeHtml(s.label)}">
-                <ion-icon name="${u.escapeHtml(s.icon)}" aria-hidden="true"></ion-icon>
-              </a>`).join('')}
-          </div>
-        </div>
-      </article>`).join('');
+    const teamHtml = renderTeamCards();
 
     return `
       <article>
@@ -1041,7 +1051,7 @@
               caseEl.style.display = 'none';
             }
           }
-          avatarEl.src = r.avatar || './assets/images/client-amit-mehta.jpg';
+          avatarEl.src = r.avatar || './assets/images/client.png';
           avatarEl.alt = r.name;
           starsEl.innerHTML = Array.from({ length: Math.min(5, Math.max(1, r.rating || 5)) }).map(() => '<ion-icon name="star" aria-hidden="true"></ion-icon>').join('');
           renderDots();
@@ -1192,26 +1202,7 @@
      ABOUT US PAGE  (#/about) — Vision, Story & Agency vs Collective
   ========================================================= */
   function renderAbout() {
-    const teamCards = (data.team || []).map((m) => `
-      <article class="team-card${m.featured ? ' is-lead' : ''}">
-        <figure class="team-avatar img-holder" style="--width: 4; --height: 5;">
-          <img src="${u.escapeHtml(m.image)}" loading="lazy" decoding="async" alt="${u.escapeHtml(m.name)}" class="img-cover" style="object-position: ${u.escapeHtml(m.imagePos || 'center top')};">
-        </figure>
-        <div class="team-body">
-          <p class="team-role">${u.escapeHtml(m.role)}</p>
-          <h3 class="title h5 team-name">${u.escapeHtml(m.name)}</h3>
-          <p class="team-bio">${u.escapeHtml(m.bio)}</p>
-          <div class="team-skills">
-            ${(m.skills || []).map((sk) => `<span class="tag-pill">${u.escapeHtml(sk)}</span>`).join('')}
-          </div>
-          <div class="team-socials">
-            ${(m.socials || []).map((s) => `
-              <a href="${u.escapeHtml(s.url)}" ${s.url.startsWith('mailto:') ? '' : 'target="_blank" rel="noopener noreferrer"'} class="team-social-link" aria-label="${u.escapeHtml(m.name)} on ${u.escapeHtml(s.label)}" title="${u.escapeHtml(s.label)}">
-                <ion-icon name="${u.escapeHtml(s.icon)}" aria-hidden="true"></ion-icon>
-              </a>`).join('')}
-          </div>
-        </div>
-      </article>`).join('');
+    const teamCards = renderTeamCards();
 
     return `
       <section class="page-hero">
