@@ -444,6 +444,303 @@
     });
   }
 
+  /* ---- Recurring Inquiry Popup Form (8s initial, every 60s after close) ---- */
+  function initInquiryPopup(options = {}) {
+    const INITIAL_DELAY_MS = Number(options.initialDelayMs) || 8000;
+    const REPEAT_INTERVAL_MS = Number(options.repeatIntervalMs) || 60000;
+    const SESSION_DONE_KEY = 'w3share_inquiry_submitted_v1';
+
+    let timerId = null;
+    let isOpen = false;
+    let backdrop = null;
+    let lastFocused = null;
+
+    const isSubmitted = () => {
+      try {
+        return sessionStorage.getItem(SESSION_DONE_KEY) === '1';
+      } catch {
+        return false;
+      }
+    };
+
+    const markSubmitted = () => {
+      try {
+        sessionStorage.setItem(SESSION_DONE_KEY, '1');
+      } catch {
+        /* ignore private mode storage errors */
+      }
+    };
+
+    const shouldDefer = () => {
+      if (isSubmitted() || isOpen) return true;
+      // Don't stack over another modal or lightbox
+      if (document.body.classList.contains('modal-open')) return true;
+      // Don't interrupt users already on the Quote or Book Consultation page
+      const hash = (window.location.hash || '').toLowerCase();
+      if (hash.startsWith('#/quote') || hash.startsWith('#/book')) return true;
+      // Don't interrupt someone actively typing inside a form
+      const active = document.activeElement;
+      if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) && !active.closest('#inquiry-popup-backdrop')) {
+        return true;
+      }
+      return false;
+    };
+
+    const schedule = (delayMs) => {
+      clearTimeout(timerId);
+      if (isSubmitted()) return;
+      timerId = setTimeout(() => {
+        if (shouldDefer()) {
+          schedule(REPEAT_INTERVAL_MS);
+          return;
+        }
+        openPopup();
+      }, delayMs);
+    };
+
+    const closePopup = (reschedule = true) => {
+      if (!backdrop || !isOpen) return;
+      isOpen = false;
+      backdrop.classList.remove('active');
+      document.body.classList.remove('inquiry-popup-open');
+      if (lastFocused && typeof lastFocused.focus === 'function') {
+        try { lastFocused.focus({ preventScroll: true }); } catch {}
+      }
+      if (reschedule && !isSubmitted()) {
+        schedule(REPEAT_INTERVAL_MS);
+      }
+    };
+
+    const ensurePopup = () => {
+      if (backdrop) return backdrop;
+      const cfg = window.PORTFOLIO_DATA?.profile?.web3forms || {
+        endpoint: 'https://api.web3forms.com/submit',
+        accessKey: 'c08c03d8-8a30-4a67-8826-162c4246c6d7',
+        fromName: 'W3share Dev Team Portfolio'
+      };
+
+      backdrop = document.createElement('div');
+      backdrop.id = 'inquiry-popup-backdrop';
+      backdrop.className = 'inquiry-popup-backdrop';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.setAttribute('aria-labelledby', 'inquiry-popup-title');
+
+      backdrop.innerHTML = `
+        <div class="inquiry-popup-dialog">
+          <button type="button" class="inquiry-popup-close" aria-label="Close inquiry form" data-inquiry-close>
+            <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+          </button>
+
+          <div class="inquiry-popup-head">
+            <span class="inquiry-popup-eyebrow">
+              <span class="inquiry-popup-dot" aria-hidden="true"></span>
+              Quick Inquiry
+            </span>
+            <h2 id="inquiry-popup-title" class="title inquiry-popup-title">Discuss</h2>
+            <p class="inquiry-popup-sub">I reply directly within 24 hours.</p>
+          </div>
+
+          <form class="contact-form inquiry-popup-form" data-inquiry-popup-form novalidate>
+            <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
+            <div class="field-group inquiry-need-group">
+              <p class="inquiry-need-label" id="inquiry-need-label">What do you need?</p>
+              <div class="inquiry-need-options" role="radiogroup" aria-labelledby="inquiry-need-label">
+                <label class="inquiry-need-chip">
+                  <input type="radio" name="need" value="Website" checked>
+                  <span>Website</span>
+                </label>
+                <label class="inquiry-need-chip">
+                  <input type="radio" name="need" value="Mobile App">
+                  <span>Mobile App</span>
+                </label>
+                <label class="inquiry-need-chip">
+                  <input type="radio" name="need" value="Other">
+                  <span>Other</span>
+                </label>
+              </div>
+              <span class="field-error" data-need-error></span>
+            </div>
+            <div class="inquiry-popup-row">
+              <div class="field-group">
+                <input type="text" name="name" placeholder="Name" autocomplete="name" required class="input-field">
+                <span class="field-error"></span>
+              </div>
+              <div class="field-group">
+                <input type="email" name="email" placeholder="Email" autocomplete="email" required class="input-field">
+                <span class="field-error"></span>
+              </div>
+            </div>
+            <div class="field-group phone-field-group">
+              <input type="tel" name="phone" placeholder="Phone (optional, +91...)" inputmode="numeric" maxlength="14" pattern="\\+[0-9]{1,13}" autocomplete="tel" class="input-field">
+              <span class="field-hint">Include country code (e.g. +91).</span>
+              <span class="field-error"></span>
+            </div>
+            <div class="field-group">
+              <textarea name="message" placeholder="Tell me about your project..." required class="input-field inquiry-popup-textarea"></textarea>
+              <span class="field-error"></span>
+            </div>
+            <div class="inquiry-popup-actions">
+              <button type="submit" class="btn btn:hover inquiry-popup-submit">
+                <span class="span">Send Inquiry</span>
+                <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+              </button>
+              <button type="button" class="inquiry-popup-later" data-inquiry-close>Maybe later</button>
+            </div>
+            <div class="form-status" data-inquiry-status role="status" aria-live="polite"></div>
+          </form>
+        </div>`;
+
+      document.body.appendChild(backdrop);
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop || e.target.closest('[data-inquiry-close]')) {
+          closePopup(true);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen) closePopup(true);
+      });
+
+      const form = backdrop.querySelector('[data-inquiry-popup-form]');
+      const statusEl = backdrop.querySelector('[data-inquiry-status]');
+      const phoneField = form.elements.phone;
+      const setErr = (inp, msg) => {
+        const el = inp.closest('.field-group')?.querySelector('.field-error');
+        if (el) el.textContent = msg || '';
+      };
+
+      if (phoneField) {
+        const phoneGroup = phoneField.closest('.phone-field-group');
+        phoneField.addEventListener('input', () => {
+          const digits = phoneField.value.replace(/\D/g, '').slice(0, 13);
+          phoneField.value = digits ? `+${digits}` : '';
+          phoneGroup?.classList.toggle('has-value', Boolean(digits));
+        });
+      }
+
+      const msgField = form.elements.message;
+      const needError = form.querySelector('[data-need-error]');
+      const getSelectedNeed = () =>
+        form.querySelector('input[name="need"]:checked')?.value || '';
+
+      form.querySelectorAll('input[name="need"]').forEach((rb) => {
+        rb.addEventListener('change', () => {
+          const selected = getSelectedNeed();
+          if (needError) needError.textContent = '';
+          if (msgField) {
+            msgField.placeholder = selected === 'Other'
+              ? 'Briefly describe what you need...'
+              : 'Briefly tell me what you want to build or solve...';
+          }
+        });
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (form.elements.botcheck?.checked) return;
+
+        const need = getSelectedNeed();
+        const nameInp = form.elements.name;
+        const emailInp = form.elements.email;
+        const msgInp = form.elements.message;
+        const name = nameInp.value.trim();
+        const email = emailInp.value.trim();
+        const phone = phoneField ? phoneField.value.trim() : '';
+        const message = msgInp.value.trim();
+
+        let valid = true;
+        if (!need) {
+          if (needError) needError.textContent = 'Please select an option.';
+          valid = false;
+        } else if (needError) {
+          needError.textContent = '';
+        }
+
+        setErr(nameInp, name.length >= 2 ? '' : 'Please enter your name.');
+        if (name.length < 2) valid = false;
+
+        const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        setErr(emailInp, okEmail ? '' : 'Please enter a valid email address.');
+        if (!okEmail) valid = false;
+
+        if (phoneField) {
+          const okPhone = !phone || /^\+[0-9]{1,13}$/.test(phone);
+          setErr(phoneField, okPhone ? '' : 'Enter up to 13 digits with country code.');
+          if (!okPhone) valid = false;
+        }
+
+        setErr(msgInp, message.length >= 6 ? '' : 'Please share a brief message.');
+        if (message.length < 6) valid = false;
+
+        if (!valid) {
+          statusEl.textContent = 'Please check the highlighted fields.';
+          return;
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const origHtml = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="span">Sending...</span>';
+        statusEl.textContent = 'Sending your inquiry...';
+
+        try {
+          const res = await fetch(cfg.endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: cfg.accessKey,
+              subject: `Popup Inquiry (${need}) from ${name}`,
+              from_name: cfg.fromName || 'W3share Dev Team Portfolio',
+              need,
+              name,
+              email,
+              phone: phone || 'Not provided',
+              page: window.location.href,
+              message
+            })
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || json.success === false) {
+            throw new Error(json.message || 'Could not send inquiry.');
+          }
+          markSubmitted();
+          clearTimeout(timerId);
+          form.reset();
+          form.querySelector('.phone-field-group')?.classList.remove('has-value');
+          statusEl.textContent = 'Thank you! Your inquiry has been sent.';
+          showToast('Inquiry sent! I will reply within 24 hours.', 'checkmark-circle-outline');
+          setTimeout(() => closePopup(false), 1200);
+        } catch (err) {
+          statusEl.textContent = `Could not send: ${err.message || 'Network error'}. Please try again.`;
+          showToast('Failed to send inquiry.', 'alert-circle-outline');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origHtml;
+        }
+      });
+
+      return backdrop;
+    };
+
+    const openPopup = () => {
+      ensurePopup();
+      if (isOpen) return;
+      lastFocused = document.activeElement;
+      isOpen = true;
+      backdrop.classList.add('active');
+      document.body.classList.add('inquiry-popup-open');
+      clearTimeout(timerId);
+      setTimeout(() => {
+        backdrop.querySelector('input[name="name"]')?.focus({ preventScroll: true });
+      }, 220);
+    };
+
+    window.PortfolioUI_openInquiry = openPopup;
+    schedule(INITIAL_DELAY_MS);
+  }
+
   /* ---- Cookie / Storage Consent Banner ---- */
   function initCookieBanner(force = false) {
     try {
@@ -527,6 +824,8 @@
     initTilt,
     initCursor,
     initCookieBanner,
+    initInquiryPopup,
+    openInquiryPopup: () => window.PortfolioUI_openInquiry?.(),
     initThemeToggle,
     openModal,
     closeModal,

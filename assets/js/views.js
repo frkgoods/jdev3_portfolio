@@ -2462,6 +2462,366 @@
     });
   }
 
+  /* =========================================================
+     BOOK A FREE CONSULTATION  (#/book) — Interactive Calendar
+  ========================================================= */
+  function renderBook() {
+    return `
+      <section class="page-hero book-hero">
+        <div class="container">
+          <p class="breadcrumb"><a href="#/">Home</a> / Book a Free Consultation</p>
+          <span class="badge" style="margin-bottom:14px;">30-Min Call &middot; Free &middot; Direct With Nitesh</span>
+          <h1 class="title">Book a Free Consultation</h1>
+          <p class="lead">Pick a date and time that works for you, share your contact details and a short note, and I'll confirm the call directly.</p>
+        </div>
+      </section>
+
+      <section class="section book-section">
+        <div class="container">
+          <div class="book-shell">
+            <!-- Left: Calendar + Time Slots -->
+            <div class="book-calendar-pane">
+              <div class="book-cal-header">
+                <h2 class="title h5 book-month-label" data-book-month-label></h2>
+                <div class="book-cal-nav">
+                  <button type="button" class="book-nav-btn" data-book-prev aria-label="Previous month">
+                    <ion-icon name="chevron-back-outline" aria-hidden="true"></ion-icon>
+                  </button>
+                  <button type="button" class="book-nav-btn" data-book-next aria-label="Next month">
+                    <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+                  </button>
+                </div>
+              </div>
+
+              <div class="book-weekdays" aria-hidden="true">
+                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+              </div>
+              <div class="book-days-grid" role="grid" aria-label="Select consultation date" data-book-days></div>
+
+              <div class="book-slots-wrap">
+                <div class="book-slots-head">
+                  <p class="book-slots-label">Select Time (IST &middot; Asia/Kolkata)</p>
+                  <span class="book-tz-note" data-book-tz></span>
+                </div>
+                <div class="book-slots-grid" role="radiogroup" aria-label="Available time slots" data-book-slots></div>
+              </div>
+            </div>
+
+            <!-- Right: Compact 3-Field Form -->
+            <div class="book-form-pane">
+              <div class="book-summary" data-book-summary>
+                <div class="book-summary-row">
+                  <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+                  <span data-book-selected-date>Pick a date</span>
+                </div>
+                <div class="book-summary-row">
+                  <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+                  <span data-book-selected-time>Pick a time slot</span>
+                </div>
+                <div class="book-summary-row">
+                  <ion-icon name="videocam-outline" aria-hidden="true"></ion-icon>
+                  <span>30 min &middot; Google Meet / Phone Call</span>
+                </div>
+              </div>
+
+              <form class="contact-form book-form" data-book-form novalidate>
+                <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
+
+                <div class="field-group phone-field-group">
+                  <label class="book-field-label" for="book-phone">Phone Number</label>
+                  <input id="book-phone" type="tel" name="phone" required placeholder="+919876543210" inputmode="numeric" maxlength="14" pattern="\\+[0-9]{1,13}" autocomplete="tel" class="input-field">
+                  <span class="field-hint">Include country code (e.g. +91).</span>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field-group">
+                  <label class="book-field-label" for="book-email">Email Address</label>
+                  <input id="book-email" type="email" name="email" required placeholder="you@company.com" autocomplete="email" class="input-field">
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field-group">
+                  <label class="book-field-label" for="book-desc">Short Description</label>
+                  <textarea id="book-desc" name="description" required placeholder="Briefly share what you'd like to discuss..." class="input-field book-textarea"></textarea>
+                  <span class="field-error"></span>
+                </div>
+
+                <button type="submit" class="btn btn:hover book-submit-btn">
+                  <span class="span">Confirm Booking</span>
+                  <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+                </button>
+                <div class="form-status" data-book-status role="status" aria-live="polite"></div>
+              </form>
+
+              <div class="book-confirmed" data-book-confirmed hidden>
+                <div class="book-confirmed-icon" aria-hidden="true">
+                  <ion-icon name="checkmark-circle-outline"></ion-icon>
+                </div>
+                <h3 class="title h4">Consultation Requested</h3>
+                <p class="book-confirmed-text" data-book-confirmed-text></p>
+                <div class="book-confirmed-actions">
+                  <a href="#" target="_blank" rel="noopener noreferrer" class="btn-primary-solid" data-book-gcal>
+                    <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+                    <span>Add to Google Calendar</span>
+                  </a>
+                  <button type="button" class="btn-outline" data-book-again>Book Another Slot</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function hydrateBook(root) {
+    const monthLabelEl = root.querySelector('[data-book-month-label]');
+    const daysEl = root.querySelector('[data-book-days]');
+    const slotsEl = root.querySelector('[data-book-slots]');
+    const prevBtn = root.querySelector('[data-book-prev]');
+    const nextBtn = root.querySelector('[data-book-next]');
+    const tzEl = root.querySelector('[data-book-tz]');
+    const selDateEl = root.querySelector('[data-book-selected-date]');
+    const selTimeEl = root.querySelector('[data-book-selected-time]');
+    const form = root.querySelector('[data-book-form]');
+    const statusEl = root.querySelector('[data-book-status]');
+    const confirmedEl = root.querySelector('[data-book-confirmed]');
+    const confirmedTextEl = root.querySelector('[data-book-confirmed-text]');
+    const gcalLink = root.querySelector('[data-book-gcal]');
+    const againBtn = root.querySelector('[data-book-again]');
+    if (!daysEl || !slotsEl || !form) return;
+
+    const SLOTS = [
+      { label: '10:00 AM', hour: 10, min: 0 },
+      { label: '11:00 AM', hour: 11, min: 0 },
+      { label: '12:00 PM', hour: 12, min: 0 },
+      { label: '02:00 PM', hour: 14, min: 0 },
+      { label: '03:30 PM', hour: 15, min: 30 },
+      { label: '05:00 PM', hour: 17, min: 0 },
+      { label: '06:30 PM', hour: 18, min: 30 },
+      { label: '08:00 PM', hour: 20, min: 0 }
+    ];
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Default to next available working day (tomorrow, skipping Sunday)
+    const defaultDate = new Date(today);
+    defaultDate.setDate(defaultDate.getDate() + 1);
+    if (defaultDate.getDay() === 0) defaultDate.setDate(defaultDate.getDate() + 1);
+
+    let viewYear = defaultDate.getFullYear();
+    let viewMonth = defaultDate.getMonth();
+    let selectedDate = new Date(defaultDate);
+    let selectedSlot = SLOTS[1];
+
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tzEl && tz && tz !== 'Asia/Kolkata') tzEl.textContent = `Your zone: ${tz}`;
+    } catch {}
+
+    const formatFullDate = (d) =>
+      d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+
+    const syncSummary = () => {
+      if (selDateEl) selDateEl.textContent = formatFullDate(selectedDate);
+      if (selTimeEl) selTimeEl.textContent = `${selectedSlot.label} IST`;
+    };
+
+    const renderSlots = () => {
+      slotsEl.innerHTML = SLOTS.map((sl) => {
+        const active = sl.label === selectedSlot.label;
+        return `<button type="button" class="book-slot-btn${active ? ' active' : ''}" role="radio" aria-checked="${active}" data-slot-label="${sl.label}">${sl.label}</button>`;
+      }).join('');
+      slotsEl.querySelectorAll('[data-slot-label]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = SLOTS.find((s) => s.label === btn.dataset.slotLabel);
+          if (!found) return;
+          selectedSlot = found;
+          renderSlots();
+          syncSummary();
+        });
+      });
+    };
+
+    const isSameDay = (a, b) =>
+      a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+    const renderCalendar = () => {
+      const monthStart = new Date(viewYear, viewMonth, 1);
+      if (monthLabelEl) {
+        monthLabelEl.textContent = monthStart.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      }
+      if (prevBtn) {
+        const isCurrentOrPast = viewYear < today.getFullYear() || (viewYear === today.getFullYear() && viewMonth <= today.getMonth());
+        prevBtn.disabled = isCurrentOrPast;
+      }
+
+      const firstDow = monthStart.getDay();
+      const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const cells = [];
+
+      for (let i = 0; i < firstDow; i += 1) {
+        cells.push('<span class="book-day-empty" aria-hidden="true"></span>');
+      }
+
+      for (let day = 1; day <= totalDays; day += 1) {
+        const d = new Date(viewYear, viewMonth, day);
+        const isPast = d < today;
+        const isSunday = d.getDay() === 0;
+        const isDisabled = isPast || isSunday;
+        const isToday = isSameDay(d, today);
+        const isSelected = isSameDay(d, selectedDate);
+        const cls = [
+          'book-day-btn',
+          isToday ? 'is-today' : '',
+          isSelected ? 'is-selected' : '',
+          isSunday ? 'is-sunday' : ''
+        ].filter(Boolean).join(' ');
+        cells.push(
+          `<button type="button" class="${cls}" data-day="${day}"${isDisabled ? ' disabled' : ''} aria-label="${formatFullDate(d)}${isSunday ? ' (Unavailable)' : ''}" aria-pressed="${isSelected}">${day}</button>`
+        );
+      }
+
+      daysEl.innerHTML = cells.join('');
+      daysEl.querySelectorAll('[data-day]:not(:disabled)').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedDate = new Date(viewYear, viewMonth, Number(btn.dataset.day));
+          renderCalendar();
+          syncSummary();
+        });
+      });
+    };
+
+    prevBtn?.addEventListener('click', () => {
+      viewMonth -= 1;
+      if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+      renderCalendar();
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      viewMonth += 1;
+      if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+      renderCalendar();
+    });
+
+    // Phone auto-+ formatting (digits only, max 13)
+    const phoneField = form.elements.phone;
+    if (phoneField) {
+      const phoneGroup = phoneField.closest('.phone-field-group');
+      phoneField.addEventListener('input', () => {
+        const digits = phoneField.value.replace(/\D/g, '').slice(0, 13);
+        phoneField.value = digits ? `+${digits}` : '';
+        phoneGroup?.classList.toggle('has-value', Boolean(digits));
+      });
+    }
+
+    const setErr = (inp, msg) => {
+      const el = inp?.closest('.field-group')?.querySelector('.field-error');
+      if (el) el.textContent = msg || '';
+    };
+
+    const buildGoogleCalUrl = (d, slot, email, phone, desc) => {
+      // IST is UTC+05:30
+      const startUtc = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), slot.hour - 5, slot.min - 30));
+      const endUtc = new Date(startUtc.getTime() + 30 * 60 * 1000);
+      const fmt = (dt) => dt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: 'Free Consultation — Nitesh Yadav (w3share Dev Team)',
+        dates: `${fmt(startUtc)}/${fmt(endUtc)}`,
+        details: `Phone: ${phone}\nEmail: ${email}\n\nDiscussion:\n${desc}`
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (form.elements.botcheck?.checked) return;
+
+      const phone = form.elements.phone.value.trim();
+      const email = form.elements.email.value.trim();
+      const description = form.elements.description.value.trim();
+
+      let valid = true;
+      const okPhone = /^\+[0-9]{6,13}$/.test(phone);
+      setErr(form.elements.phone, okPhone ? '' : 'Enter a valid phone number with country code (e.g. +919876543210).');
+      if (!okPhone) valid = false;
+
+      const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      setErr(form.elements.email, okEmail ? '' : 'Enter a valid email address.');
+      if (!okEmail) valid = false;
+
+      const okDesc = description.length >= 6;
+      setErr(form.elements.description, okDesc ? '' : 'Please add a short description of your project or question.');
+      if (!okDesc) valid = false;
+
+      if (!valid) {
+        statusEl.textContent = 'Please check the highlighted fields.';
+        return;
+      }
+
+      const dateText = formatFullDate(selectedDate);
+      const timeText = `${selectedSlot.label} IST`;
+      const cfg = data.profile?.web3forms || {
+        endpoint: 'https://api.web3forms.com/submit',
+        accessKey: 'c08c03d8-8a30-4a67-8826-162c4246c6d7',
+        fromName: 'W3share Dev Team Portfolio'
+      };
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const origHtml = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="span">Booking...</span>';
+      statusEl.textContent = 'Sending your consultation request...';
+
+      try {
+        const res = await fetch(cfg.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: cfg.accessKey,
+            subject: `Free Consultation: ${dateText} at ${timeText}`,
+            from_name: cfg.fromName || 'W3share Dev Team Portfolio',
+            consultation_date: dateText,
+            consultation_time: timeText,
+            phone,
+            email,
+            message: description
+          })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json.success === false) {
+          throw new Error(json.message || 'Could not confirm booking.');
+        }
+        form.hidden = true;
+        if (confirmedEl) confirmedEl.hidden = false;
+        if (confirmedTextEl) {
+          confirmedTextEl.textContent = `Your request for ${dateText} at ${timeText} has been sent to Nitesh. I'll confirm via ${email} or ${phone}.`;
+        }
+        if (gcalLink) gcalLink.href = buildGoogleCalUrl(selectedDate, selectedSlot, email, phone, description);
+        ui.showToast('Consultation request sent!', 'checkmark-circle-outline');
+      } catch (err) {
+        statusEl.textContent = `Could not send booking: ${err.message || 'Network error'}. Please try again.`;
+        ui.showToast('Booking failed. Please try again.', 'alert-circle-outline');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origHtml;
+      }
+    });
+
+    againBtn?.addEventListener('click', () => {
+      form.reset();
+      form.querySelector('.phone-field-group')?.classList.remove('has-value');
+      statusEl.textContent = '';
+      if (confirmedEl) confirmedEl.hidden = true;
+      form.hidden = false;
+    });
+
+    renderCalendar();
+    renderSlots();
+    syncSummary();
+  }
+
   window.PortfolioViews = {
     home: {
       title: 'Nitesh Yadav — Product Engineer | W3share Dev Team',
@@ -2510,6 +2870,12 @@
       description: 'Resume of Nitesh Yadav, a software developer with 4+ years of experience in backend, web, and AI automation.',
       render: renderCV,
       hydrate: hydrateCV
+    },
+    book: {
+      title: 'Book a Free Consultation — Nitesh Yadav',
+      description: 'Schedule a free 30-minute consultation call directly with Nitesh Yadav to discuss your website, app, or custom software project.',
+      render: renderBook,
+      hydrate: hydrateBook
     },
     quote: {
       title: 'Get a Quote — Nitesh Yadav',

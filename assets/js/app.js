@@ -134,6 +134,9 @@
     if (segments[0] === 'quote') {
       return { key: 'quote', param: null, section: null, query };
     }
+    if (segments[0] === 'book' || segments[0] === 'schedule' || segments[0] === 'consultation') {
+      return { key: 'book', param: null, section: null, query };
+    }
     if (segments[0] === 'legal' || segments[0] === 'privacy' || segments[0] === 'privacy-policy') {
       return { key: 'privacy', param: null, section: null, query };
     }
@@ -316,4 +319,5 @@
   window.addEventListener('hashchange', navigate);
   navigate();
   setTimeout(() => ui.initCookieBanner(), 450);
+  ui.initInquiryPopup({ initialDelayMs: 8000, repeatIntervalMs: 60000 });
 })();
