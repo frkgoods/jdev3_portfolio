@@ -11,6 +11,7 @@
  *   #/services/:slug    -> Service detail
  *   #/projects          -> Projects archive (filter + search)
  *   #/projects/:slug    -> Project case study
+ *   #/reviews           -> All client reviews (filter + search)
  *   #/cv                -> Nitesh Yadav interactive resume + real PDF print/download
  *   #/quote?...         -> Live estimate quote builder + saved inquiries
  */
@@ -124,6 +125,9 @@
         ? { key: 'projectDetail', param: decodeURIComponent(segments[1]), section: null, query }
         : { key: 'projects', param: null, section: null, query };
     }
+    if (segments[0] === 'reviews') {
+      return { key: 'reviews', param: null, section: null, query };
+    }
     if (segments[0] === 'cv' || segments[0] === 'resume') {
       return { key: 'cv', param: null, section: null, query };
     }
@@ -139,9 +143,6 @@
     if (segments[0] === 'cookies' || segments[0] === 'cookie-policy') {
       return { key: 'cookies', param: null, section: null, query };
     }
-    if (segments[0] === 'w3share') {
-      return { key: 'w3share', param: null, section: null, query };
-    }
     if (segments[0] === 'disclaimer') {
       return { key: 'disclaimer', param: null, section: null, query };
     }
@@ -155,6 +156,7 @@
       : routeKey === 'services' ? 'service'
       : routeKey === 'projectDetail' ? 'project'
       : routeKey === 'projects' ? 'project'
+      : routeKey === 'reviews' ? 'review'
       : routeKey;
 
     navLinks.forEach((link) => {
@@ -173,6 +175,63 @@
     const el = appRoot.querySelector(`#${CSS.escape(sectionId)}`);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  /* ---- CTA banner typewriter ---- */
+  let ctaCleanup = null;
+
+  function initCtaTypewriter(root) {
+    const title = root.querySelector('.cta .section-title');
+    if (!title || !('IntersectionObserver' in window)) return null;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+
+    const text = title.textContent.trim();
+    if (!text) return null;
+
+    const wrap = document.createElement('span');
+    wrap.className = 'cta-type';
+    wrap.setAttribute('aria-hidden', 'true');
+    const typed = document.createElement('span');
+    const caret = document.createElement('span');
+    caret.className = 'cta-caret';
+    const rest = document.createElement('span');
+    rest.className = 'cta-rest';
+    wrap.append(typed, caret, rest);
+    title.setAttribute('aria-label', text);
+    title.replaceChildren(wrap);
+
+    let count = 0;
+    let timer = null;
+    const draw = () => {
+      typed.textContent = text.slice(0, count);
+      rest.textContent = text.slice(count);
+    };
+    const type = () => {
+      count += 1;
+      draw();
+      timer = count < text.length ? setTimeout(type, 55) : setTimeout(erase, 5000);
+    };
+    const erase = () => {
+      count -= 1;
+      draw();
+      timer = count > 0 ? setTimeout(erase, 22) : setTimeout(type, 500);
+    };
+    draw();
+
+    const observer = new IntersectionObserver(([entry]) => {
+      clearTimeout(timer);
+      if (entry.isIntersecting) {
+        count = 0;
+        draw();
+        timer = setTimeout(type, 250);
+      }
+    }, { threshold: 0.6 });
+    observer.observe(title);
+
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+    };
   }
 
   /* ---- Route Renderer ---- */
@@ -237,6 +296,8 @@
     }
 
     ui.initTilt(appRoot);
+    ctaCleanup?.();
+    ctaCleanup = initCtaTypewriter(appRoot);
 
     if (route.section) {
       requestAnimationFrame(() => scrollToSection(route.section));

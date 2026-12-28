@@ -102,6 +102,246 @@
     };
   }
 
+  function getAllReviews() {
+    return [...(data.testimonials || []), ...u.getStored(ui.STORAGE_KEYS.reviews, [])];
+  }
+
+  function getReviewRating(review) {
+    return Math.max(1, Math.min(5, Math.round(Number(review.rating) || 5)));
+  }
+
+  function getReviewCategory(review) {
+    return review.category || 'Other';
+  }
+
+  function getReviewStats(reviews) {
+    const total = reviews.length;
+    const sum = reviews.reduce((acc, r) => acc + getReviewRating(r), 0);
+    return { total, average: total ? sum / total : 0 };
+  }
+
+  function renderRatingStars(value) {
+    const filled = Math.round(value);
+    return Array.from({ length: 5 }, (_, i) =>
+      `<ion-icon name="${i < filled ? 'star' : 'star-outline'}" aria-hidden="true"></ion-icon>`
+    ).join('');
+  }
+
+  function renderReviewSummary() {
+    const { total, average } = getReviewStats(getAllReviews());
+    return `
+      <div class="review-summary-score">
+        <span class="title review-summary-value">${average.toFixed(1)}</span>
+        <div>
+          <div class="testi-stars" aria-label="${average.toFixed(1)} out of 5 stars">${renderRatingStars(average)}</div>
+          <p class="review-summary-meta">Overall rating from ${total} client review${total === 1 ? '' : 's'}</p>
+        </div>
+      </div>
+      <div class="review-summary-actions">
+        <a href="#/reviews" class="btn-outline btn-sm">Show All Reviews <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
+        <button type="button" class="btn-outline btn-sm" data-add-review><ion-icon name="create-outline" aria-hidden="true"></ion-icon><span>Leave a Review</span></button>
+      </div>`;
+  }
+
+  function initialsAvatar(name) {
+    const initials = name.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140"><rect width="140" height="140" rx="70" fill="#151b28"/><text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" fill="#f5c542" font-family="Georgia, serif" font-size="52" font-weight="600" letter-spacing="2">${u.escapeHtml(initials)}</text></svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }
+
+  function openReviewForm(onAdded) {
+    const ratingLabels = ['Poor', 'Fair', 'Good', 'Great', 'Outstanding'];
+    const highlights = [
+      'Clear communication',
+      'On-time delivery',
+      'High quality work',
+      'Understood our needs',
+      'Great support',
+      'Would recommend'
+    ];
+    const normalizeCode = (value) => String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const findClient = (value) => {
+      const code = normalizeCode(value);
+      if (!code) return null;
+      return (data.reviewClients || []).find((c) =>
+        normalizeCode(c.code) === code && (!c.project || data.projects.some((p) => p.slug === c.project))
+      ) || null;
+    };
+
+    ui.openModal({
+      eyebrow: 'Client Feedback',
+      title: 'Leave a Testimonial',
+      bodyHtml: `
+        <form class="contact-form review-form" data-review-form novalidate>
+          <div class="review-field">
+            <label for="review-code">Client code</label>
+            <input id="review-code" type="text" name="code" placeholder="e.g. ABC-1234" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required class="input-field review-code-input" aria-describedby="review-code-status">
+            <p id="review-code-status" class="review-hint" data-code-status aria-live="polite">Enter the client code we shared with you to unlock this form.</p>
+          </div>
+
+          <fieldset class="review-form-body" data-review-fields disabled hidden>
+            <div class="review-field-row">
+              <div class="review-field">
+                <label for="review-name">Your name</label>
+                <input id="review-name" type="text" name="name" placeholder="Full name" autocomplete="name" maxlength="60" required class="input-field">
+              </div>
+              <div class="review-field">
+                <label for="review-role">Your role <span>(optional)</span></label>
+                <div class="review-role-input">
+                  <input id="review-role" type="text" name="role" placeholder="Founder" autocomplete="organization-title" maxlength="60" class="input-field">
+                  <span data-review-company></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="review-field">
+              <span class="review-label" id="review-rating-label">Your rating</span>
+              <div class="review-rating">
+                <div class="review-star-picker" role="radiogroup" aria-labelledby="review-rating-label">
+                  ${ratingLabels.map((label, i) => `
+                    <label title="${label}">
+                      <input type="radio" name="rating" value="${i + 1}" aria-label="${i + 1} star${i ? 's' : ''} — ${label}"${i === 4 ? ' checked' : ''}>
+                      <ion-icon name="star" aria-hidden="true"></ion-icon>
+                    </label>`).join('')}
+                </div>
+                <span class="review-rating-text" data-rating-text></span>
+              </div>
+            </div>
+
+            <div class="review-field">
+              <span class="review-label">What stood out? <span>(tap to add)</span></span>
+              <div class="filter-bar review-highlights">
+                ${highlights.map((h) => `<button type="button" class="filter-chip" data-highlight="${u.escapeHtml(h)}" aria-pressed="false">${u.escapeHtml(h)}</button>`).join('')}
+              </div>
+            </div>
+
+            <div class="review-field">
+              <label for="review-quote">Your review</label>
+              <textarea id="review-quote" name="quote" placeholder="Share your experience working with us..." maxlength="800" required class="input-field"></textarea>
+              <p class="review-hint review-counter" data-review-counter>0 / 800</p>
+            </div>
+
+            <button type="submit" class="btn btn:hover"><span class="span">Publish Review</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></button>
+          </fieldset>
+        </form>`,
+      onMount(body) {
+        const form = body.querySelector('[data-review-form]');
+        const fields = form.querySelector('[data-review-fields]');
+        const status = form.querySelector('[data-code-status]');
+        const company = form.querySelector('[data-review-company]');
+        const picker = form.querySelector('.review-star-picker');
+        const ratingText = form.querySelector('[data-rating-text]');
+        const counter = form.querySelector('[data-review-counter]');
+        const [code, name, role, quote] = ['code', 'name', 'role', 'quote'].map((key) => form.elements.namedItem(key));
+        let client = null;
+
+        const setStatus = (text, state = '') => {
+          status.textContent = text;
+          status.className = `review-hint${state ? ` is-${state}` : ''}`;
+          code.classList.toggle('invalid', state === 'error');
+        };
+
+        const checkCode = (strict = false) => {
+          const next = findClient(code.value);
+          const wasLocked = !client;
+          client = next;
+          fields.disabled = !client;
+          fields.hidden = !client;
+          if (client) {
+            company.textContent = `, ${client.company}`;
+            setStatus(`Verified for ${client.company}.`, 'success');
+            if (wasLocked) name.focus();
+          } else if (strict && code.value.trim()) {
+            setStatus('That client code was not recognised. Please check it and try again.', 'error');
+          } else {
+            setStatus('Enter the client code we shared with you to unlock this form.');
+          }
+        };
+
+        code.addEventListener('input', () => checkCode(false));
+        code.addEventListener('blur', () => checkCode(true));
+        code.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          checkCode(true);
+          if (client) name.focus();
+        });
+
+        const paintRating = (preview) => {
+          const value = preview || Number(form.elements.rating.value);
+          picker.querySelectorAll('label').forEach((label, i) => label.classList.toggle('on', i < value));
+          ratingText.textContent = `${value}/5 · ${ratingLabels[value - 1]}`;
+        };
+        picker.addEventListener('change', () => paintRating());
+        picker.addEventListener('mouseover', (e) => {
+          const input = e.target.closest('label')?.querySelector('input');
+          if (input) paintRating(Number(input.value));
+        });
+        picker.addEventListener('mouseleave', () => paintRating());
+        paintRating();
+
+        const updateCounter = () => { counter.textContent = `${quote.value.length} / 800`; };
+        quote.addEventListener('input', updateCounter);
+
+        form.querySelectorAll('[data-highlight]').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const sentence = `${chip.dataset.highlight}.`;
+            const active = !chip.classList.contains('active');
+            chip.classList.toggle('active', active);
+            chip.setAttribute('aria-pressed', String(active));
+            const current = quote.value.trim();
+            quote.value = active
+              ? (current ? `${current} ${sentence}` : sentence).slice(0, 800)
+              : current.replace(sentence, '').replace(/\s{2,}/g, ' ').trim();
+            updateCounter();
+          });
+        });
+
+        [name, quote].forEach((el) => el.addEventListener('input', () => el.classList.remove('invalid')));
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          checkCode(true);
+          if (!client) return code.focus();
+
+          const reviewer = name.value.trim();
+          const text = quote.value.trim();
+          name.classList.toggle('invalid', !reviewer);
+          quote.classList.toggle('invalid', !text);
+          if (!reviewer || !text) {
+            (reviewer ? quote : name).focus();
+            return ui.showToast('Please add your name and review.', 'alert-circle-outline');
+          }
+
+          const title = role.value.trim();
+          const review = {
+            id: `user-rev-${client.code}`,
+            clientCode: client.code,
+            category: client.category,
+            name: reviewer,
+            role: title ? `${title}, ${client.company}` : client.company,
+            quote: text,
+            rating: Number(form.elements.rating.value) || 5,
+            avatar: initialsAvatar(reviewer)
+          };
+          if (client.project) {
+            review.caseStudyUrl = `#/projects/${client.project}`;
+            review.caseStudyLabel = `${client.company} Case Study →`;
+          }
+
+          const existing = u.getStored(ui.STORAGE_KEYS.reviews, []).filter((r) => r.clientCode !== client.code);
+          existing.push(review);
+          u.setStored(ui.STORAGE_KEYS.reviews, existing);
+          ui.closeModal();
+          onAdded();
+          ui.showToast('Review added! (Saved locally)');
+        });
+
+        setTimeout(() => code.focus(), 50);
+      }
+    });
+  }
+
   function renderTeamCards() {
     return (data.team || []).map((m) => {
       const initials = m.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
@@ -109,7 +349,7 @@
         ? `<img src="${u.escapeHtml(m.image)}" loading="lazy" decoding="async" alt="${u.escapeHtml(m.name)}" class="img-cover" style="object-position: ${u.escapeHtml(m.imagePos || 'center top')};">`
         : `<span class="team-initials" aria-hidden="true">${u.escapeHtml(initials)}</span>`;
       const socials = (m.socials || []).map((s) => `
-              <a href="${u.escapeHtml(s.url)}" ${s.url.startsWith('mailto:') ? '' : 'target="_blank" rel="noopener noreferrer"'} class="team-social-link" aria-label="${u.escapeHtml(m.name)} on ${u.escapeHtml(s.label)}" title="${u.escapeHtml(s.label)}">
+              <a href="${u.escapeHtml(s.url)}" ${/^(mailto:|#)/.test(s.url) ? '' : 'target="_blank" rel="noopener noreferrer"'} class="team-social-link" aria-label="${u.escapeHtml(m.name)} ${s.url.startsWith('#') ? '' : 'on '}${u.escapeHtml(s.label)}" title="${u.escapeHtml(s.label)}">
                 <ion-icon name="${u.escapeHtml(s.icon)}" aria-hidden="true"></ion-icon>
               </a>`).join('');
 
@@ -158,82 +398,28 @@
     ];
 
     const aboutHighlights = [
-      { value: '4+ Years', label: 'Development Experience' },
-      { value: 'Full-Stack', label: '& Backend Engineering' },
-      { value: 'Direct', label: 'Client Collaboration' },
-      { value: 'Team-Backed', label: 'Project Delivery' }
+      { value: '4+ Years', label: 'Building software' },
+      { value: 'Full Stack', label: 'With a backend focus' },
+      { value: 'Direct', label: 'Work with me' },
+      { value: 'Team-Backed', label: 'Extra expertise when needed' }
     ];
 
     const solveItems = [
-      {
-        num: '01',
-        title: 'Manual & Repetitive Work',
-        problem: 'Your team spends too much time on spreadsheets, repetitive data entry, manual follow-ups and routine tasks.',
-        solution: 'Custom workflows, automation, centralized systems and integrations.'
-      },
-      {
-        num: '02',
-        title: 'Disconnected Business Tools',
-        problem: "Your business depends on multiple tools that don't communicate with each other.",
-        solution: 'API integrations, centralized dashboards and connected business systems.'
-      },
-      {
-        num: '03',
-        title: 'Managing Customers & Leads',
-        problem: 'Leads get lost, customer information is scattered and follow-ups are difficult to manage.',
-        solution: 'Custom CRM, lead management, WhatsApp integrations and automated communication.'
-      },
-      {
-        num: '04',
-        title: 'Business Operations & Management',
-        problem: 'Managing employees, inventory, orders, tasks and daily operations becomes complicated.',
-        solution: 'Custom management platforms, role-based access and operational dashboards.'
-      },
-      {
-        num: '05',
-        title: 'Existing Software Limitations',
-        problem: 'Your current software cannot support your requirements or forces you to adapt your processes around its limitations.',
-        solution: 'Custom applications, system extensions, migrations and improved workflows.'
-      },
-      {
-        num: '06',
-        title: 'Ideas That Need Technical Execution',
-        problem: 'You have a business idea or product concept but need someone who can figure out how to build it.',
-        solution: 'Technical planning, architecture, MVP development and complete product engineering.'
-      }
+      { num: '01', title: 'Manual, Repetitive Work', problem: 'Your team loses hours to spreadsheets and data entry.', solution: 'Automated workflows and one central system.' },
+      { num: '02', title: 'Disconnected Tools', problem: "Your tools don't talk to each other.", solution: 'Integrations and a single dashboard.' },
+      { num: '03', title: 'Lost Leads', problem: 'Enquiries slip through and follow-ups are hard to track.', solution: 'A custom CRM with WhatsApp and automated follow-ups.' },
+      { num: '04', title: 'Messy Operations', problem: 'Staff, stock, and orders are hard to manage.', solution: 'A management platform with clear roles and reports.' },
+      { num: '05', title: 'Limiting Software', problem: 'Your current software forces you to work around it.', solution: 'Custom apps, extensions, or a smooth migration.' },
+      { num: '06', title: 'Ideas Waiting to Launch', problem: 'You have a product idea but need help building it.', solution: 'Planning, an MVP, and full product development.' }
     ];
 
     const capabilityGroups = [
-      {
-        num: '01',
-        title: 'Product & Application Engineering',
-        items: ['Custom web applications', 'SaaS platforms', 'Multi-tenant systems', 'Admin dashboards', 'Customer-facing portals', 'MVP development']
-      },
-      {
-        num: '02',
-        title: 'Backend & API Engineering',
-        items: ['REST APIs', 'Authentication and authorization', 'Database architecture', 'Business logic', 'Performance optimization', 'Third-party API integrations']
-      },
-      {
-        num: '03',
-        title: 'CRM & Business Systems',
-        items: ['Lead management', 'Customer management', 'WhatsApp Business API', 'Employee management', 'Workflow management', 'Reporting systems']
-      },
-      {
-        num: '04',
-        title: 'AI & Automation',
-        items: ['AI API integrations', 'RAG applications', 'OCR and document processing', 'Data extraction', 'Workflow automation', 'Web scraping']
-      },
-      {
-        num: '05',
-        title: 'Payments & Integrations',
-        items: ['Payment gateway integrations', 'Stripe', 'Google APIs', 'Meta APIs', 'WhatsApp integrations', 'External service integrations']
-      },
-      {
-        num: '06',
-        title: 'Infrastructure & Deployment',
-        items: ['VPS and cloud infrastructure', 'AWS', 'Nginx', 'Production deployment', 'CI/CD', 'Server configuration and troubleshooting']
-      }
+      { num: '01', title: 'Product Engineering', items: ['Custom web apps', 'SaaS platforms', 'Admin dashboards', 'MVP development'] },
+      { num: '02', title: 'Backend & APIs', items: ['REST APIs', 'Authentication', 'Database design', 'Performance tuning'] },
+      { num: '03', title: 'CRM & Business Systems', items: ['Lead management', 'Customer records', 'Workflow automation', 'Reporting'] },
+      { num: '04', title: 'AI & Automation', items: ['AI integrations', 'RAG applications', 'OCR and document processing', 'Data extraction'] },
+      { num: '05', title: 'Payments & Integrations', items: ['WhatsApp Business API', 'Payment gateways', 'Google APIs', 'Meta APIs'] },
+      { num: '06', title: 'Cloud & Deployment', items: ['AWS and VPS hosting', 'Nginx', 'CI/CD', 'Server setup and support'] }
     ];
 
     const techStack = [
@@ -244,89 +430,18 @@
     ];
 
     const processSteps = [
-      {
-        num: '01',
-        title: 'Understand',
-        paragraphs: [
-          'We start with your business, requirements, existing processes and the actual problem.',
-          'The objective is to understand what needs to change before deciding what needs to be built.'
-        ]
-      },
-      {
-        num: '02',
-        title: 'Think & Plan',
-        paragraphs: [
-          'I evaluate possible solutions, identify technical requirements and plan the architecture, integrations and implementation approach.',
-          'The focus is finding the right solution, not making things unnecessarily complicated.'
-        ]
-      },
-      {
-        num: '03',
-        title: 'Build',
-        paragraphs: [
-          'Development begins with clear priorities and practical milestones.',
-          'I handle the technical execution and involve supporting team members where the project requires additional expertise.'
-        ]
-      },
-      {
-        num: '04',
-        title: 'Test & Refine',
-        paragraphs: [
-          'We validate functionality, review feedback, resolve issues and refine the product.',
-          'The objective is to deliver something reliable and genuinely useful.'
-        ]
-      },
-      {
-        num: '05',
-        title: 'Deploy & Support',
-        paragraphs: [
-          'The solution is deployed into its intended environment.',
-          'I assist with production setup, technical handover and ongoing improvements or support as agreed.'
-        ]
-      }
+      { num: '01', title: 'Understand', text: 'I learn how your business works and what needs to improve.' },
+      { num: '02', title: 'Plan', text: 'I map out the simplest approach that solves the problem.' },
+      { num: '03', title: 'Build', text: 'I develop in clear milestones and bring in teammates when needed.' },
+      { num: '04', title: 'Test & Refine', text: 'We review working software together and polish it.' },
+      { num: '05', title: 'Launch & Support', text: 'I deploy the product and stay available for support.' }
     ];
 
     const differentiators = [
-      {
-        num: '01',
-        title: 'Direct Communication',
-        lines: [
-          'Discuss your requirements directly with the developer responsible for understanding and engineering the solution.',
-          'No unnecessary communication layers.'
-        ]
-      },
-      {
-        num: '02',
-        title: 'Technical Ownership',
-        lines: [
-          'I stay involved from the initial discussion through architecture, development and deployment.',
-          'You have a clear technical point of contact.'
-        ]
-      },
-      {
-        num: '03',
-        title: 'Team-Backed Delivery',
-        lines: [
-          'You get direct collaboration with me, backed by additional development resources when the project needs them.',
-          'The team can scale around project requirements.'
-        ]
-      },
-      {
-        num: '04',
-        title: 'Business-First Decisions',
-        lines: [
-          "I don't push unnecessary technologies or complicated systems.",
-          'Recommendations are based on your actual requirements, budget and long-term needs.'
-        ]
-      },
-      {
-        num: '05',
-        title: 'Practical Execution',
-        lines: [
-          'The focus stays on solving the problem and delivering working software.',
-          'Clear communication, sensible planning and practical implementation.'
-        ]
-      }
+      { num: '01', title: 'One Point of Contact', text: 'You work directly with me from the first call through launch.' },
+      { num: '02', title: 'Business-First Decisions', text: 'I recommend what fits your needs and budget, without unnecessary complexity.' },
+      { num: '03', title: 'Team-Backed Delivery', text: 'Specialists from the W3share Dev Team join when your project needs them.' },
+      { num: '04', title: 'Practical Execution', text: 'Clear plans and working software focused on solving your problem.' }
     ];
 
     return `
@@ -353,18 +468,15 @@
         <div id="ptab-panel-about" class="tab-content ptab-panel active" data-tab-content="about" role="tabpanel" aria-labelledby="ptab-btn-about" tabindex="0">
           <header class="ptab-head">
             <p class="ptab-eyebrow">01 &middot; About Me</p>
-            <h2 class="title ptab-heading">More than a developer. A technology partner.</h2>
+            <h2 class="title ptab-heading">Hi, I'm Nitesh, a Product Engineer.</h2>
           </header>
 
           <div class="ptab-prose-grid">
             <div class="ptab-prose-col">
-              <p>I'm Nitesh, an independent Full-Stack Product Engineer working at the intersection of business requirements and technology.</p>
-              <p>I work directly with businesses to understand their challenges, identify the right technical approach and turn ideas into working software.</p>
-              <p>My work spans custom business applications, SaaS platforms, CRM systems, backend engineering, integrations and automation.</p>
+              <p>I build custom business apps, SaaS platforms, CRMs, and automations that make day-to-day work simpler.</p>
             </div>
             <div class="ptab-prose-col">
-              <p>I believe good technology starts with understanding the problem &mdash; not immediately choosing a framework or writing code.</p>
-              <p>With a supporting development team behind me, I can take ownership of projects while bringing in the right expertise when the requirements demand it.</p>
+              <p>I own the technical direction of each project, and the W3share Dev Team supports me with mobile and design expertise.</p>
             </div>
           </div>
 
@@ -391,9 +503,9 @@
 
             <figure class="ptab-workspace">
               <div class="ptab-workspace-frame">
-                <img src="./assets/images/workspace-studio.jpg" width="1280" height="960" loading="lazy" decoding="async" alt="Nitesh Yadav and w3share Dev Team workspace studio in Chandigarh, Punjab, India" class="ptab-workspace-img">
+                <img src="./assets/images/workspace-studio.jpg" width="1280" height="960" loading="lazy" decoding="async" alt="Nitesh Yadav and W3share Dev Team workspace studio in Punjab, India" class="ptab-workspace-img">
               </div>
-              <figcaption class="ptab-workspace-caption">Workspace &middot; Chandigarh, Punjab, India</figcaption>
+              <figcaption class="ptab-workspace-caption">Workspace &middot; Punjab, India</figcaption>
             </figure>
           </div>
         </div>
@@ -402,8 +514,8 @@
         <div id="ptab-panel-solve" class="tab-content ptab-panel" data-tab-content="solve" role="tabpanel" aria-labelledby="ptab-btn-solve" tabindex="0" hidden>
           <header class="ptab-head">
             <p class="ptab-eyebrow">02 &middot; What I Solve</p>
-            <h2 class="title ptab-heading">Business problems don't always need off-the-shelf solutions.</h2>
-            <p class="ptab-lead">Every business operates differently. I help identify where technology can make things simpler, connect disconnected processes and build solutions around the way your business actually works.</p>
+            <h2 class="title ptab-heading">Software that fits how you work.</h2>
+            <p class="ptab-lead">Here are the problems I help businesses solve most often.</p>
           </header>
 
           <div class="ptab-solve-grid">
@@ -423,8 +535,8 @@
           </div>
 
           <div class="ptab-foot-bar">
-            <p class="ptab-closing">Not sure what technology you need? That's part of what I help figure out.</p>
-            <a href="#/quote" class="btn-outline btn-sm"><span>Discuss Your Challenge</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
+            <p class="ptab-closing">Not sure what you need? I can help you figure it out.</p>
+            <a href="#/quote" class="btn-outline btn-sm"><span>Discuss Your Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
           </div>
         </div>
 
@@ -432,8 +544,8 @@
         <div id="ptab-panel-expertise" class="tab-content ptab-panel" data-tab-content="expertise" role="tabpanel" aria-labelledby="ptab-btn-expertise" tabindex="0" hidden>
           <header class="ptab-head">
             <p class="ptab-eyebrow">03 &middot; Technical Expertise</p>
-            <h2 class="title ptab-heading">Choosing the right technology is part of solving the problem.</h2>
-            <p class="ptab-lead">From architecture and backend engineering to integrations and deployment, I work across the technical layers needed to bring digital products and business systems to life.</p>
+            <h2 class="title ptab-heading">What I can build for you.</h2>
+            <p class="ptab-lead">I cover the full build, from architecture and integrations to deployment.</p>
           </header>
 
           <div class="ptab-cap-grid">
@@ -463,23 +575,23 @@
         <div id="ptab-panel-process" class="tab-content ptab-panel" data-tab-content="process" role="tabpanel" aria-labelledby="ptab-btn-process" tabindex="0" hidden>
           <header class="ptab-head">
             <p class="ptab-eyebrow">04 &middot; How I Work</p>
-            <h2 class="title ptab-heading">From a business challenge to a working solution.</h2>
-            <p class="ptab-lead">I keep the process straightforward. You explain what needs to improve, I help figure out the right approach, and we work towards getting it built.</p>
+            <h2 class="title ptab-heading">From idea to working software.</h2>
+            <p class="ptab-lead">A straightforward process in five steps.</p>
           </header>
 
           <ol class="ptab-timeline">
-            ${processSteps.map((step) => `
-              <li class="ptab-step">
+            ${processSteps.map((step, i) => `
+              <li class="ptab-step" style="--step: ${i};">
                 <div class="ptab-step-marker" aria-hidden="true"><span>${step.num}</span></div>
                 <div class="ptab-step-body">
                   <h3 class="title ptab-step-title">${u.escapeHtml(step.title)}</h3>
-                  ${step.paragraphs.map((p) => `<p class="ptab-step-text">${u.escapeHtml(p)}</p>`).join('')}
+                  <p class="ptab-step-text">${u.escapeHtml(step.text)}</p>
                 </div>
               </li>`).join('')}
           </ol>
 
           <div class="ptab-foot-bar">
-            <p class="ptab-closing">You stay connected to the person responsible for the technical direction throughout the process.</p>
+            <p class="ptab-closing">You'll know what's happening at every stage.</p>
           </div>
         </div>
 
@@ -487,8 +599,8 @@
         <div id="ptab-panel-why" class="tab-content ptab-panel" data-tab-content="why" role="tabpanel" aria-labelledby="ptab-btn-why" tabindex="0" hidden>
           <header class="ptab-head">
             <p class="ptab-eyebrow">05 &middot; Why Work With Me</p>
-            <h2 class="title ptab-heading">Direct collaboration. Team-backed execution.</h2>
-            <p class="ptab-lead">You don't need to navigate multiple layers of communication to get your technology built. Work directly with the person who understands your requirements, makes technical decisions and takes responsibility for delivery.</p>
+            <h2 class="title ptab-heading">A simpler way to build software.</h2>
+            <p class="ptab-lead">Personal attention, with a team ready to back it up.</p>
           </header>
 
           <div class="ptab-why-grid">
@@ -496,21 +608,17 @@
               <article class="ptab-why-card">
                 <span class="ptab-num">${d.num}</span>
                 <h3 class="title ptab-card-title">${u.escapeHtml(d.title)}</h3>
-                ${d.lines.map((ln) => `<p class="ptab-why-text">${u.escapeHtml(ln)}</p>`).join('')}
+                <p class="ptab-why-text">${u.escapeHtml(d.text)}</p>
               </article>`).join('')}
           </div>
-
-          <blockquote class="ptab-quote ptab-quote-strong">
-            <p class="ptab-quote-text title">&ldquo;Think of me as your direct technology partner &mdash; someone who understands the problem, figures out the solution and brings together the right people to build it.&rdquo;</p>
-          </blockquote>
 
           <div class="ptab-cta-bar">
             <div>
               <p class="ptab-eyebrow" style="margin-bottom:6px;">Next Step</p>
-              <h3 class="title ptab-cta-title">Have a business challenge or product idea?</h3>
+              <h3 class="title ptab-cta-title">Have a problem to solve or an idea to build?</h3>
             </div>
             <div class="ptab-cta-actions">
-              <a href="#/quote" class="btn-primary-solid"><span>Let's Discuss Your Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
+              <a href="#/quote" class="btn-primary-solid"><span>Discuss Your Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
               <a href="#/projects" class="btn-outline"><span>Explore Selected Work</span></a>
             </div>
           </div>
@@ -572,9 +680,9 @@
             </div>
 
             <div class="hero-content">
-              <span class="badge hero-eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Product Engineer &middot; Direct &amp; Agencies</span>
+              <span class="badge hero-eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Product Engineer &middot; For businesses &amp; agencies</span>
               <h1 class="h1 title hero-display-title">Have a problem? <span class="hero-accent-phrase" data-hero-typewriter="Let's figure out how to solve it.">Let's figure out how to solve it.</span></h1>
-              <p class="hero-subline">With the right technology, and a thoughtful approach.</p>
+              <p class="hero-subline">I build custom software, CRMs, and automations for businesses and agencies.</p>
               <div class="wrapper hero-cta-wrapper">
                 <div class="hero-actions">
                   <a href="#/quote" class="btn btn:hover" data-hero-primary-cta>
@@ -586,12 +694,11 @@
                     <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
                   </a>
                 </div>
-                <p class="hero-text">I help businesses turn technical challenges and ideas into practical software solutions — from custom applications and business systems to integrations and automation.</p>
               </div>
               <ul class="hero-proof-list" aria-label="Key highlights">
                 <li><strong>4+ Yrs</strong><span>Product &amp; Backend Engineering</span></li>
                 <li><strong>End-to-End</strong><span>Architecture → Deployment</span></li>
-                <li><strong>Direct &amp; B2B</strong><span>Businesses &amp; Agency Partners</span></li>
+                <li><strong>Team-Backed</strong><span>W3share Dev Team</span></li>
               </ul>
             </div>
 
@@ -609,13 +716,6 @@
         <section class="section about" aria-label="about and capabilities" id="about">
           <div class="container">
             ${renderProfileTabs()}
-          </div>
-        </section>
-
-        <section class="section cta" aria-label="work with me">
-          <div class="container">
-            <h2 class="title h2 section-title text-center">Let's Work Together On Your Next Project!</h2>
-            <a href="#/quote" class="btn btn:hover"><span class="span">Hire Me Now</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
           </div>
         </section>
 
@@ -647,6 +747,7 @@
 
         <section class="section testi" aria-label="what our client says" id="review">
           <div class="container">
+            <div class="review-summary" data-review-summary>${renderReviewSummary()}</div>
             <div class="testi-content review-block" data-testi-carousel>
               ${renderReviewSlide(firstTesti, { interactive: true })}
               <div class="testi-footer">
@@ -657,7 +758,6 @@
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:10px;">
                   <a href="${u.escapeHtml(firstTesti.caseStudyUrl || '#/projects')}" class="btn-outline btn-sm" data-testi-case style="display:${firstTesti.caseStudyUrl ? 'inline-flex' : 'none'};">${u.escapeHtml(firstTesti.caseStudyLabel || 'View Case Study →')}</a>
-                  <button type="button" class="btn-outline btn-sm" data-add-review><ion-icon name="create-outline" aria-hidden="true"></ion-icon><span>Leave a Review</span></button>
                 </div>
               </div>
             </div>
@@ -668,10 +768,10 @@
           <div class="container">
             <div class="section-head">
               <div>
-                <p class="section-subtitle">w3share Dev Team</p>
+                <p class="section-subtitle">W3share Dev Team</p>
                 <h2 class="title h2">People Behind The Tech</h2>
               </div>
-              <p class="team-intro">Engineers, designers, and problem-solvers shipping reliable digital products together.</p>
+              <p class="team-intro">The engineers and designers who help bring your product to life.</p>
             </div>
             <div class="team-grid">${teamHtml}</div>
           </div>
@@ -680,22 +780,23 @@
         <section class="section contact" aria-label="contact me" id="contact">
           <div class="container">
             <h2 class="title h2 section-title">Get In Touch</h2>
+            <p class="contact-intro">Tell me what you're working on and I'll reply within 24 hours.</p>
             <div class="contact-content">
               <form action="https://api.web3forms.com/submit" method="post" class="contact-form" data-contact-form novalidate>
                 <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
-                <div class="field-group"><input type="text" name="name" placeholder="Full name" autocomplete="name" required class="input-field"><span class="field-error"></span></div>
-                <div class="field-group"><input type="email" name="email_address" placeholder="Email address" autocomplete="email" required class="input-field"><span class="field-error"></span></div>
-                <div class="field-group phone-field-group"><input type="tel" name="phone" placeholder="Phone (optional, e.g. +916239049899)" inputmode="numeric" maxlength="14" pattern="\+[0-9]{1,13}" autocomplete="tel" class="input-field"><span class="field-hint">Please don't forget to add your country code (e.g. +91).</span><span class="field-error"></span></div>
-                <div class="field-group"><textarea name="message" placeholder="Enter message" required class="input-field"></textarea><span class="field-error"></span></div>
+                <div class="field-group"><input type="text" name="name" placeholder="Your name" autocomplete="name" required class="input-field"><span class="field-error"></span></div>
+                <div class="field-group"><input type="email" name="email_address" placeholder="Your email" autocomplete="email" required class="input-field"><span class="field-error"></span></div>
+                <div class="field-group phone-field-group"><input type="tel" name="phone" placeholder="Phone (optional, e.g. +919876543210)" inputmode="numeric" maxlength="14" pattern="\+[0-9]{1,13}" autocomplete="tel" class="input-field"><span class="field-hint">Include your country code, such as +91.</span><span class="field-error"></span></div>
+                <div class="field-group"><textarea name="message" placeholder="Tell me about your project" required class="input-field"></textarea><span class="field-error"></span></div>
                 <button type="submit" class="btn btn:hover"><span class="span">Send Message</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></button>
                 <div class="form-status" data-form-status role="status" aria-live="polite"></div>
               </form>
 
               <div class="map-wrapper">
-                <iframe src="https://maps.google.com/maps?q=Chandigarh,+Punjab,+India&t=&z=11&ie=UTF8&iwloc=&output=embed" width="600" height="400" style="border:0;" allowfullscreen="" loading="lazy" title="Location: Chandigarh, Punjab, India" referrerpolicy="no-referrer-when-downgrade" class="map"></iframe>
+                <iframe src="https://maps.google.com/maps?q=Punjab,+India&t=&z=7&ie=UTF8&iwloc=&output=embed" width="600" height="400" style="border:0;" allowfullscreen="" loading="lazy" title="Location: Punjab, India" referrerpolicy="no-referrer-when-downgrade" class="map"></iframe>
                 <div class="map-fallback-note">
                   <span>${u.escapeHtml(data.profile.location)}</span>
-                  <a href="https://maps.google.com/?q=Chandigarh,+Punjab,+India" target="_blank" rel="noopener noreferrer">Open in Maps ↗</a>
+                  <a href="https://maps.google.com/?q=Punjab,+India" target="_blank" rel="noopener noreferrer">Open in Maps ↗</a>
                 </div>
               </div>
 
@@ -709,7 +810,7 @@
                 </li>
                 <li class="contact-item">
                   <div class="item-icon"><img src="./assets/images/contact-icon-2.png" width="50" height="50" loading="lazy" decoding="async" alt="location icon"></div>
-                  <div><a href="https://maps.google.com/?q=Chandigarh,+Punjab,+India" target="_blank" rel="noopener noreferrer" class="title h6"><address>${u.escapeHtml(data.profile.location)}</address></a></div>
+                  <div><a href="https://maps.google.com/?q=Punjab,+India" target="_blank" rel="noopener noreferrer" class="title h6"><address>${u.escapeHtml(data.profile.location)}<img src="./assets/images/india-flag.svg" width="21" height="14" loading="lazy" decoding="async" alt="Indian flag" class="location-flag"></address></a></div>
                 </li>
                 <li class="contact-item">
                   <div class="item-icon"><img src="./assets/images/contact-icon-3.png" width="50" height="50" loading="lazy" decoding="async" alt="email icon"></div>
@@ -985,7 +1086,7 @@
       const starsEl = testi.querySelector('[data-testi-stars]');
       const slideEl = testi.querySelector('[data-testi-slide]');
       const dotsEl = testi.querySelector('[data-testi-dots]');
-      const getReviews = () => [...data.testimonials, ...u.getStored(ui.STORAGE_KEYS.reviews, [])];
+      const getReviews = getAllReviews;
       let idx = 0;
       let autoTimer = null;
       let isHovered = false;
@@ -993,7 +1094,7 @@
 
       const restart = () => {
         clearInterval(autoTimer);
-        if (!isHovered && !isExpanded && getReviews().length > 1) autoTimer = setInterval(() => show(idx + 1), 1900);
+        if (!isHovered && !isExpanded && getReviews().length > 1) autoTimer = setInterval(() => show(idx + 1), 8000);
       };
 
       const reviewClamp = setupReviewClamp(quoteEl, (nextExpanded) => {
@@ -1066,34 +1167,12 @@
       testi.addEventListener('mouseenter', () => { isHovered = true; clearInterval(autoTimer); });
       testi.addEventListener('mouseleave', () => { isHovered = false; restart(); });
 
-      testi.querySelector('[data-add-review]')?.addEventListener('click', () => {
-        ui.openModal({
-          eyebrow: 'Client Feedback',
-          title: 'Leave a Testimonial',
-          bodyHtml: `
-            <form class="contact-form" data-review-form novalidate>
-              <div class="field-group"><input type="text" name="name" placeholder="Your name" required class="input-field"></div>
-              <div class="field-group"><input type="text" name="role" placeholder="Role & company" required class="input-field"></div>
-              <div class="field-group"><select name="rating" class="input-field" style="background:var(--bg-smoky-black);"><option value="5">5 Stars — Outstanding</option><option value="4">4 Stars — Great</option><option value="3">3 Stars — Good</option></select></div>
-              <div class="field-group"><textarea name="quote" placeholder="Share your experience..." required class="input-field" style="min-height:110px;"></textarea></div>
-              <button type="submit" class="btn btn:hover"><span class="span">Publish Review</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></button>
-            </form>`,
-          onMount(body) {
-            body.querySelector('[data-review-form]').addEventListener('submit', (e) => {
-              e.preventDefault();
-              const fd = new FormData(e.target);
-              const name = String(fd.get('name') || '').trim();
-              const role = String(fd.get('role') || '').trim();
-              const quote = String(fd.get('quote') || '').trim();
-              if (!name || !role || !quote) return ui.showToast('Please fill out all fields.', 'alert-circle-outline');
-              const existing = u.getStored(ui.STORAGE_KEYS.reviews, []);
-              existing.push({ id: `user-rev-${Date.now()}`, name, role, quote, rating: Number(fd.get('rating') || 5), avatar: './assets/images/client.png' });
-              u.setStored(ui.STORAGE_KEYS.reviews, existing);
-              ui.closeModal();
-              show(getReviews().length - 1);
-              ui.showToast('Review added! (Saved locally)');
-            });
-          }
+      const summary = root.querySelector('[data-review-summary]');
+      summary?.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-add-review]')) return;
+        openReviewForm(() => {
+          summary.innerHTML = renderReviewSummary();
+          show(getReviews().length - 1);
         });
       });
 
@@ -1181,7 +1260,7 @@
           form.reset();
           statusEl.className = 'form-status show success';
           statusEl.textContent = emailed
-            ? 'Thanks! Your message has been sent directly to my email inbox. I will get back to you within 24 hours.'
+            ? 'Thanks for reaching out! I\'ll reply within 24 hours.'
             : 'Email service is not configured yet. Please add your Web3Forms key in assets/js/data.js.';
           ui.showToast(emailed ? 'Message sent successfully!' : 'Web3Forms key required.');
         } catch (err) {
@@ -1199,7 +1278,7 @@
   }
 
   /* =========================================================
-     ABOUT US PAGE  (#/about) — Vision, Story & Agency vs Collective
+     ABOUT PAGE  (#/about)
   ========================================================= */
   function renderAbout() {
     const teamCards = renderTeamCards();
@@ -1207,12 +1286,12 @@
     return `
       <section class="page-hero">
         <div class="container">
-          <p class="breadcrumb"><a href="#/">Home</a> / About Us</p>
-          <span class="badge" style="margin-bottom:14px;">w3share Dev Team · Independent Collective</span>
-          <h1 class="title">Specialists without the agency overhead.</h1>
-          <p class="lead">We are a tight-knit group of independent specialists who excel in our respective fields—delivering sharper, faster, and more reliable digital products at nominal cost for <strong>direct businesses</strong>, while also partnering seamlessly with <strong>agencies</strong> needing dependable technical execution.</p>
+          <p class="breadcrumb"><a href="#/">Home</a> / About</p>
+          <span class="badge" style="margin-bottom:14px;">W3share Dev Team</span>
+          <h1 class="title">A small team that builds your product with you.</h1>
+          <p class="lead">We're the engineers and designers behind Nitesh Yadav's work, building web and mobile products for businesses and agencies.</p>
           <div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:14px;">
-            <a href="#/quote" class="btn-primary-solid"><span>Start a Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
+            <a href="#/quote" class="btn-primary-solid"><span>Discuss Your Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
             <a href="#/projects" class="btn-outline">Explore Our Work</a>
           </div>
         </div>
@@ -1222,32 +1301,32 @@
         <div class="container">
           <div class="cards-grid-2" style="align-items:center;">
             <figure class="img-holder" style="--width: 1280; --height: 960;" data-tilt>
-              <img src="./assets/images/workspace-studio.jpg" width="1280" height="960" decoding="async" alt="w3share Dev Team workspace studio in Chandigarh, Punjab, India" class="img-cover">
+              <img src="./assets/images/workspace-studio.jpg" width="1280" height="960" decoding="async" alt="W3share Dev Team workspace studio in Punjab, India" class="img-cover">
             </figure>
             <div>
               <span class="badge" style="margin-bottom:14px;">Our Story</span>
-              <h2 class="title h3" style="margin-bottom:18px;">Built to fix what’s broken in traditional agencies.</h2>
-              <p style="margin-bottom:16px;">Too often, businesses pay premium agency retainers only to get passed from a polished sales call down to overworked juniors—with layers of account managers slowing down feedback and inflating invoices.</p>
-              <p>We started <strong>w3share Dev Team</strong> with a simpler promise: put clients in direct touch with the actual backend engineers, full-stack builders, UI/UX designers, and mobile specialists doing the work. No middlemen, no bloated office overhead—just honest engineering and measurable value.</p>
+              <h2 class="title h3" style="margin-bottom:18px;">One lead, with the right specialists around them.</h2>
+              <p style="margin-bottom:16px;">Nitesh leads each project and stays your main contact. Depending on what you need, our mobile, full-stack, and design specialists join the build.</p>
+              <p>Our aim is to give growing businesses and their partners dependable product engineering, with clear communication and fair pricing.</p>
             </div>
           </div>
 
           <div class="stats-grid" style="margin-top:44px;">
             <div class="stat-box">
-              <p class="metric">0</p>
-              <p class="label">Middlemen or account layers</p>
+              <p class="metric">4</p>
+              <p class="label">Specialists on the team</p>
             </div>
             <div class="stat-box">
-              <p class="metric">100%</p>
-              <p class="label">Direct access to your builders</p>
+              <p class="metric">5</p>
+              <p class="label">Featured products</p>
             </div>
             <div class="stat-box">
-              <p class="metric">Nominal</p>
-              <p class="label">Transparent, fair pricing</p>
+              <p class="metric">2</p>
+              <p class="label">Platforms: web and mobile</p>
             </div>
             <div class="stat-box">
-              <p class="metric">End-to-End</p>
-              <p class="label">From concept to live launch</p>
+              <p class="metric">24 hrs</p>
+              <p class="label">Response time</p>
             </div>
           </div>
         </div>
@@ -1257,43 +1336,27 @@
         <div class="container">
           <div class="section-head">
             <div>
-              <p class="section-subtitle">Our Vision</p>
-              <h2 class="title h2">Direct craft beats inflated layers.</h2>
-            </div>
-          </div>
-          <div class="panel-card" style="padding:36px;">
-            <p class="title h4" style="line-height:1.45;">&ldquo;To give startups, founders, and growing businesses access to senior, specialist-level product engineering—with complete transparency, genuine ownership, and pricing that reflects real work instead of agency margins.&rdquo;</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" style="border-top:1px solid var(--border-eerie-black);">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <p class="section-subtitle">Why We Deliver More Value</p>
-              <h2 class="title h2">Freelance Collective vs. Traditional Agency</h2>
+              <p class="section-subtitle">Who We Work With</p>
+              <h2 class="title h2">Two ways to work with us</h2>
             </div>
           </div>
           <div class="cards-grid-2">
-            <article class="panel-card">
-              <span class="badge" style="opacity:0.75;">Traditional Agency</span>
-              <h3 class="title h4">Layers that cost time &amp; budget</h3>
+            <article class="panel-card featured">
+              <span class="badge">For businesses</span>
+              <h3 class="title h4">Your product team</h3>
               <ul class="check-list">
-                <li><ion-icon name="close-circle-outline" aria-hidden="true"></ion-icon><span>High markups covering sales reps, offices, and retainers</span></li>
-                <li><ion-icon name="close-circle-outline" aria-hidden="true"></ion-icon><span>Messages diluted through account managers and mediators</span></li>
-                <li><ion-icon name="close-circle-outline" aria-hidden="true"></ion-icon><span>Senior pitch team hands work off to junior developers</span></li>
-                <li><ion-icon name="close-circle-outline" aria-hidden="true"></ion-icon><span>Rigid timelines and slow change-request approvals</span></li>
+                <li><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><span>Help shaping the idea and scope</span></li>
+                <li><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><span>Design and development for web and mobile</span></li>
+                <li><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><span>Launch, handover, and ongoing support</span></li>
               </ul>
             </article>
             <article class="panel-card featured">
-              <span class="badge">w3share Dev Team</span>
-              <h3 class="title h4">Lean, specialist-led execution</h3>
+              <span class="badge">For agencies</span>
+              <h3 class="title h4">Your development partner</h3>
               <ul class="check-list">
-                <li><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><span>Nominal, direct pricing—zero mediator commission</span></li>
-                <li><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><span>Talk straight to the engineer or designer shipping your feature</span></li>
-                <li><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><span>Every member is a proven specialist in their discipline</span></li>
-                <li><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><span>Fast iteration, clear weekly demos, and full ownership</span></li>
+                <li><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><span>Reliable builds for your client projects</span></li>
+                <li><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><span>Extra capacity for backend, mobile, or design</span></li>
+                <li><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><span>Clear updates that fit your workflow</span></li>
               </ul>
             </article>
           </div>
@@ -1305,29 +1368,29 @@
           <div class="section-head">
             <div>
               <p class="section-subtitle">How We Work</p>
-              <h2 class="title h2">Principles We Stand By</h2>
+              <h2 class="title h2">Our Principles</h2>
             </div>
           </div>
           <div class="cards-grid-2">
             <div class="panel-card">
               <span class="badge">01</span>
-              <h3 class="title h4">Direct Communication</h3>
-              <p>Clear requirements, honest timelines, and rapid feedback loops directly with the people writing code and crafting screens.</p>
+              <h3 class="title h4">Clear Communication</h3>
+              <p>Honest timelines and regular updates from the people doing the work.</p>
             </div>
             <div class="panel-card">
               <span class="badge">02</span>
-              <h3 class="title h4">Specialists Only</h3>
-              <p>Instead of one generalist stretching across every layer, each part of your build is handled by someone focused on doing it best.</p>
+              <h3 class="title h4">The Right Specialist</h3>
+              <p>Each part of your product is handled by someone focused on it.</p>
             </div>
             <div class="panel-card">
               <span class="badge">03</span>
-              <h3 class="title h4">Zero Mediator Tax</h3>
-              <p>Cutting out middlemen keeps costs nominal while letting us invest more effort into architecture, security, performance, and polish.</p>
+              <h3 class="title h4">Fair Pricing</h3>
+              <p>A clear scope and price agreed before work begins.</p>
             </div>
             <div class="panel-card">
               <span class="badge">04</span>
-              <h3 class="title h4">Long-Term Ownership</h3>
-              <p>We care about outcomes after launch—clean documentation, maintainable code, reliable deployment, and dependable support.</p>
+              <h3 class="title h4">Built for the Long Term</h3>
+              <p>Maintainable code and support after launch.</p>
             </div>
           </div>
         </div>
@@ -1337,10 +1400,9 @@
         <div class="container">
           <div class="section-head">
             <div>
-              <p class="section-subtitle">The Collective</p>
-              <h2 class="title h2">Meet The Freelancers</h2>
+              <p class="section-subtitle">W3share Dev Team</p>
+              <h2 class="title h2">Meet The Team</h2>
             </div>
-            <a href="#/cv" class="btn-outline btn-sm">View Lead CV</a>
           </div>
           <div class="team-grid">${teamCards}</div>
         </div>
@@ -1348,8 +1410,8 @@
 
       <section class="section cta">
         <div class="container">
-          <h2 class="title h2 section-title text-center">Ready to work directly with the builders?</h2>
-          <a href="#/quote" class="btn btn:hover"><span class="span">Get A Quote</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
+          <h2 class="title h2 section-title text-center">Let's build your next product together.</h2>
+          <a href="#/quote" class="btn btn:hover"><span class="span">Discuss Your Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
         </div>
       </section>`;
   }
@@ -1362,8 +1424,8 @@
       <section class="page-hero">
         <div class="container">
           <p class="breadcrumb"><a href="#/">Home</a> / Services</p>
-          <h1 class="title">Services built for ambitious products.</h1>
-          <p class="lead">Every engagement pairs clear visual direction with resilient, measurable engineering—from early identity exploration through launch and ongoing support.</p>
+          <h1 class="title">What we can build for you.</h1>
+          <p class="lead">Websites, mobile apps, custom software, and design, delivered by the W3share Dev Team.</p>
         </div>
       </section>
       <section class="section">
@@ -1389,7 +1451,7 @@
       <section class="section cta">
         <div class="container">
           <h2 class="title h2 section-title text-center">Not sure which service fits best?</h2>
-          <a href="#/quote" class="btn btn:hover"><span class="span">Build a Custom Quote</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
+          <a href="#/quote" class="btn btn:hover"><span class="span">Discuss Your Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
         </div>
       </section>`;
   }
@@ -1410,13 +1472,12 @@
           <h1 class="title">${u.escapeHtml(s.title)}</h1>
           <p class="lead">${u.escapeHtml(s.summary)}</p>
           <div class="meta-strip">
-            <div><p class="label">Starting Investment</p><p class="value">$${s.startingPrice.toLocaleString()}</p></div>
-            <div><p class="label">Typical Timeline</p><p class="value">${u.escapeHtml(s.turnaround)}</p></div>
-            <div><p class="label">Deliverables</p><p class="value">${s.deliverables.length} Key Items</p></div>
+            <div><p class="label">Starting Price</p><p class="value">$${s.startingPrice.toLocaleString()}</p></div>
+            <div><p class="label">Timeline</p><p class="value">${u.escapeHtml(s.turnaround)}</p></div>
             <div><p class="label">Availability</p><p class="value">Q1 2027</p></div>
           </div>
           <div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:14px;">
-            <a href="#/quote?service=${encodeURIComponent(s.slug)}" class="btn-primary-solid"><span>Request ${u.escapeHtml(s.title)} Quote</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
+            <a href="#/quote?service=${encodeURIComponent(s.slug)}" class="btn-primary-solid"><span>Discuss Your Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
             <a href="#/services" class="btn-outline">All Services</a>
           </div>
         </div>
@@ -1427,7 +1488,7 @@
             <figure class="img-holder" style="--width: 1000; --height: 763;" data-tilt><img src="${u.escapeHtml(s.heroImage)}" decoding="async" alt="${u.escapeHtml(s.title)}" class="img-cover"></figure>
             <div>
               <span class="badge" style="margin-bottom:14px;">Overview</span>
-              <h2 class="title h3" style="margin-bottom:18px;">Built for clarity, speed, and measurable impact.</h2>
+              <h2 class="title h3" style="margin-bottom:18px;">${u.escapeHtml(s.overviewTitle || s.title)}</h2>
               <p style="margin-bottom:24px;">${u.escapeHtml(s.description)}</p>
               <ul class="check-list">${s.deliverables.map((d) => `<li><ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon><span>${u.escapeHtml(d)}</span></li>`).join('')}</ul>
             </div>
@@ -1442,13 +1503,13 @@
       </section>
       <section class="section" style="border-top:1px solid var(--border-eerie-black);">
         <div class="container">
-          <div class="section-head"><div><p class="section-subtitle">Transparent Options</p><h2 class="title h2">Packages</h2></div></div>
+          <div class="section-head"><div><p class="section-subtitle">Pricing</p><h2 class="title h2">Packages</h2></div></div>
           <div class="cards-grid-3">${s.packages.map((pkg) => `
-            <div class="panel-card${pkg.featured ? ' featured' : ''}">
-              <span class="badge">${pkg.featured ? 'Most Popular' : 'Option'}</span>
+            <div class="panel-card package-card${pkg.featured ? ' featured' : ''}">
+              ${pkg.featured ? '<span class="badge package-badge">Most Popular</span>' : ''}
               <h3 class="title h4">${u.escapeHtml(pkg.name)}</h3>
               <p class="title h2" style="color:var(--text-white);">${u.escapeHtml(pkg.price)}</p>
-              <p style="font-size:1.35rem;opacity:0.8;">Estimated timeline: ${u.escapeHtml(pkg.timeline)}</p>
+              <p style="font-size:1.35rem;opacity:0.8;">Timeline: ${u.escapeHtml(pkg.timeline)}</p>
               <ul class="check-list" style="margin-top:8px;">${pkg.features.map((f) => `<li><ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon><span>${u.escapeHtml(f)}</span></li>`).join('')}</ul>
               <a href="#/quote?service=${encodeURIComponent(s.slug)}&package=${encodeURIComponent(pkg.name)}" class="btn btn:hover btn-sm" style="margin-top:auto;"><span class="span">Select Package</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
             </div>`).join('')}</div>
@@ -1472,7 +1533,7 @@
         <div class="container">
           <p class="breadcrumb"><a href="#/">Home</a> / Projects</p>
           <h1 class="title">Selected Work &amp; Case Studies</h1>
-          <p class="lead">Filter by industry or search by client, title, or technology stack to explore how each product was scoped, designed, and shipped.</p>
+          <p class="lead">Web and mobile products we've built for real businesses.</p>
         </div>
       </section>
       <section class="section">
@@ -1484,7 +1545,7 @@
             </div>
             <div class="search-box">
               <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
-              <input type="search" placeholder="Search client, industry or tech..." aria-label="Search projects" data-archive-search>
+              <input type="search" placeholder="Search projects..." aria-label="Search projects" data-archive-search>
             </div>
           </div>
           <p style="font-size:1.35rem;opacity:0.75;margin-bottom:28px;" data-archive-count></p>
@@ -1494,7 +1555,7 @@
       <section class="section cta">
         <div class="container">
           <h2 class="title h2 section-title text-center">Have a project in mind? Let's build it together.</h2>
-          <a href="#/quote" class="btn btn:hover"><span class="span">Hire Me Now</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
+          <a href="#/quote" class="btn btn:hover"><span class="span">Discuss Your Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
         </div>
       </section>`;
   }
@@ -1542,6 +1603,217 @@
   }
 
   /* =========================================================
+     REVIEWS ARCHIVE  (#/reviews)
+  ========================================================= */
+  function renderReviews() {
+    return `
+      <section class="page-hero">
+        <div class="container">
+          <p class="breadcrumb"><a href="#/">Home</a> / Reviews</p>
+          <h1 class="title">Client Reviews</h1>
+          <p class="lead">What founders and teams say about working with Nitesh and the W3share Dev Team.</p>
+        </div>
+      </section>
+      <section class="section reviews-page">
+        <div class="container">
+          <div class="panel-card reviews-overview">
+            <div class="review-block reviews-overview-inner" data-reviews-overview></div>
+          </div>
+
+          <div class="toolbar-row reviews-toolbar">
+            <div class="filter-bar" style="margin-bottom:0;" role="group" aria-label="Filter reviews by category" data-review-categories></div>
+            <div class="search-box">
+              <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+              <input type="search" placeholder="Search name, company or keyword..." aria-label="Search reviews" data-review-search>
+            </div>
+          </div>
+
+          <div class="reviews-controls">
+            <p class="reviews-count" data-review-count aria-live="polite"></p>
+            <div class="reviews-selects">
+              <select class="reviews-select" aria-label="Filter by rating" data-review-rating>
+                <option value="0">All ratings</option>
+                <option value="5">5 stars</option>
+                <option value="4">4 stars</option>
+                <option value="3">3 stars</option>
+                <option value="2">2 stars</option>
+                <option value="1">1 star</option>
+              </select>
+              <select class="reviews-select" aria-label="Sort reviews" data-review-sort>
+                <option value="featured">Featured</option>
+                <option value="highest">Highest rated</option>
+                <option value="lowest">Lowest rated</option>
+                <option value="name">Name (A–Z)</option>
+              </select>
+              <div class="reviews-view-toggle" role="group" aria-label="Review layout">
+                <button type="button" data-review-view="blocks" aria-label="Blocks view" title="Blocks view"><ion-icon name="grid-outline" aria-hidden="true"></ion-icon><span>Blocks</span></button>
+                <button type="button" data-review-view="list" aria-label="List view" title="List view"><ion-icon name="list-outline" aria-hidden="true"></ion-icon><span>List</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="reviews-grid" data-reviews-grid></div>
+        </div>
+      </section>
+      <section class="section cta">
+        <div class="container">
+          <h2 class="title h2 section-title text-center">Have a project in mind? Let's build it together.</h2>
+          <a href="#/quote" class="btn btn:hover"><span class="span">Discuss Your Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
+        </div>
+      </section>`;
+  }
+
+  function hydrateReviews(root) {
+    const overview = root.querySelector('[data-reviews-overview]');
+    const categoriesEl = root.querySelector('[data-review-categories]');
+    const grid = root.querySelector('[data-reviews-grid]');
+    const count = root.querySelector('[data-review-count]');
+    const search = root.querySelector('[data-review-search]');
+    const ratingSelect = root.querySelector('[data-review-rating]');
+    const sortSelect = root.querySelector('[data-review-sort]');
+    const viewButtons = root.querySelectorAll('[data-review-view]');
+    let category = 'All';
+    let view = 'blocks';
+
+    const applyView = () => {
+      grid.classList.toggle('is-list', view === 'list');
+      viewButtons.forEach((btn) => {
+        const active = btn.dataset.reviewView === view;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    };
+    viewButtons.forEach((btn) => btn.addEventListener('click', () => {
+      view = btn.dataset.reviewView;
+      applyView();
+    }));
+    applyView();
+
+    const drawOverview = () => {
+      const reviews = getAllReviews();
+      const { total, average } = getReviewStats(reviews);
+      const activeRating = Number(ratingSelect.value);
+      const bars = [5, 4, 3, 2, 1].map((stars) => {
+        const n = reviews.filter((r) => getReviewRating(r) === stars).length;
+        const pct = total ? Math.round((n / total) * 100) : 0;
+        return `
+          <button type="button" class="rating-bar${activeRating === stars ? ' active' : ''}" data-rating-bar="${stars}" ${n ? '' : 'disabled'} aria-pressed="${activeRating === stars}" aria-label="Show ${stars} star reviews (${n})">
+            <span>${stars}★</span>
+            <span class="rating-bar-track"><span class="rating-bar-fill" style="width:${pct}%"></span></span>
+            <span>${n}</span>
+          </button>`;
+      }).join('');
+
+      overview.innerHTML = `
+        <div class="reviews-overview-score">
+          <span class="title review-summary-value">${average.toFixed(1)}</span>
+          <div class="testi-stars" aria-label="${average.toFixed(1)} out of 5 stars">${renderRatingStars(average)}</div>
+          <p class="review-summary-meta">Based on ${total} review${total === 1 ? '' : 's'}</p>
+        </div>
+        <div class="rating-bars">${bars}</div>
+        <button type="button" class="btn-outline btn-sm" data-add-review><ion-icon name="create-outline" aria-hidden="true"></ion-icon><span>Leave a Review</span></button>`;
+    };
+
+    const drawCategories = () => {
+      const reviews = getAllReviews();
+      const categories = ['All', ...new Set(reviews.map(getReviewCategory))];
+      if (!categories.includes(category)) category = 'All';
+      categoriesEl.innerHTML = categories.map((c) => {
+        const n = c === 'All' ? reviews.length : reviews.filter((r) => getReviewCategory(r) === c).length;
+        return `<button type="button" class="filter-chip${c === category ? ' active' : ''}" data-review-category="${u.escapeHtml(c)}" aria-pressed="${c === category}">${u.escapeHtml(c)} (${n})</button>`;
+      }).join('');
+    };
+
+    const drawGrid = () => {
+      const q = search.value.trim().toLowerCase();
+      const rating = Number(ratingSelect.value);
+      const list = getAllReviews().filter((r) =>
+        (category === 'All' || getReviewCategory(r) === category) &&
+        (!rating || getReviewRating(r) === rating) &&
+        (!q || [r.name, r.role, r.quote, getReviewCategory(r)].join(' ').toLowerCase().includes(q))
+      );
+
+      const sorters = {
+        highest: (a, b) => getReviewRating(b) - getReviewRating(a),
+        lowest: (a, b) => getReviewRating(a) - getReviewRating(b),
+        name: (a, b) => String(a.name).localeCompare(String(b.name))
+      };
+      if (sorters[sortSelect.value]) list.sort(sorters[sortSelect.value]);
+
+      count.textContent = `${list.length} review${list.length === 1 ? '' : 's'} shown`;
+      if (!list.length) {
+        grid.innerHTML = '<div class="panel-card reviews-empty"><h3 class="title h4">No matching reviews found.</h3><p>Try a different search term or clear your filters.</p><button type="button" class="btn-outline btn-sm" data-review-reset>Clear filters</button></div>';
+        return;
+      }
+
+      grid.innerHTML = list.map((r) => {
+        const stars = getReviewRating(r);
+        return `
+        <article class="panel-card review-card">
+          <div class="review-block review-card-inner">
+            <div class="review-card-top">
+              <div class="testi-stars" aria-label="${stars} out of 5 stars">${renderRatingStars(stars)}</div>
+              <span class="tag-pill">${u.escapeHtml(getReviewCategory(r))}</span>
+            </div>
+            <blockquote class="review-card-quote">&ldquo;${u.escapeHtml(r.quote)}&rdquo;</blockquote>
+            <div class="profile-card">
+              <figure class="card-banner img-holder" style="--width: 70; --height: 70;">
+                <img src="${u.escapeHtml(r.avatar || './assets/images/client.png')}" width="70" height="70" loading="lazy" decoding="async" alt="${u.escapeHtml(r.name)}" class="img-cover">
+              </figure>
+              <div>
+                <p class="title h5 card-title">${u.escapeHtml(r.name)}</p>
+                <p class="card-subtitle">${u.escapeHtml(r.role)}</p>
+                ${r.website ? `<a href="${u.escapeHtml(r.website)}" target="_blank" rel="noopener noreferrer" class="testi-site-link">${u.escapeHtml(r.websiteLabel || r.website)} <ion-icon name="open-outline" aria-hidden="true"></ion-icon></a>` : ''}
+              </div>
+            </div>
+            ${r.caseStudyUrl ? `<a href="${u.escapeHtml(r.caseStudyUrl)}" class="btn-outline btn-sm review-card-case">${u.escapeHtml(r.caseStudyLabel || 'View Case Study →')}</a>` : ''}
+          </div>
+        </article>`;
+      }).join('');
+    };
+
+    const drawAll = () => {
+      drawOverview();
+      drawCategories();
+      drawGrid();
+    };
+
+    overview.addEventListener('click', (e) => {
+      if (e.target.closest('[data-add-review]')) {
+        openReviewForm(drawAll);
+        return;
+      }
+      const bar = e.target.closest('[data-rating-bar]');
+      if (!bar) return;
+      ratingSelect.value = ratingSelect.value === bar.dataset.ratingBar ? '0' : bar.dataset.ratingBar;
+      drawOverview();
+      drawGrid();
+    });
+
+    categoriesEl.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-review-category]');
+      if (!chip) return;
+      category = chip.dataset.reviewCategory;
+      drawCategories();
+      drawGrid();
+    });
+
+    grid.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-review-reset]')) return;
+      category = 'All';
+      search.value = '';
+      ratingSelect.value = '0';
+      drawAll();
+    });
+
+    search.addEventListener('input', drawGrid);
+    sortSelect.addEventListener('change', drawGrid);
+    ratingSelect.addEventListener('change', () => { drawOverview(); drawGrid(); });
+
+    drawAll();
+  }
+
+  /* =========================================================
      PROJECT DETAIL  (#/projects/:slug)
   ========================================================= */
   function renderProjectDetail(slug) {
@@ -1555,6 +1827,8 @@
     const galleryItems = (p.gallery || []).map((entry) =>
       typeof entry === 'string' ? { src: entry } : entry
     );
+    const imagePath = (src) => String(src || '').split('?')[0];
+    const hasGallery = galleryItems.some((item) => imagePath(item.src) !== imagePath(p.image));
     const initialGalleryLayout = p.galleryLayout || (String(p.category || '').toLowerCase() === 'mobile' ? 'mobile' : 'web');
     const clientReview = (data.testimonials || []).find(
       (t) => t.caseStudyUrl === `#/projects/${p.slug}` || (p.testimonialId && t.id === p.testimonialId)
@@ -1581,7 +1855,7 @@
           <div class="meta-strip">
             <div><p class="label">Client</p><p class="value">${u.escapeHtml(p.client)}</p></div>
             <div><p class="label">Role</p><p class="value">${u.escapeHtml(p.role)}</p></div>
-            <div><p class="label">Duration</p><p class="value">${u.escapeHtml(p.duration)}</p></div>
+            <div><p class="label">Status</p><p class="value">${u.escapeHtml(p.status)}</p></div>
             <div><p class="label">Year</p><p class="value">${u.escapeHtml(p.year)}</p></div>
           </div>
         </div>
@@ -1591,7 +1865,7 @@
           <figure class="case-hero-media" data-gallery-open="0" role="button" tabindex="0" aria-label="Open full-screen screenshot of ${u.escapeHtml(p.client)}">
             <img src="${u.escapeHtml(p.image)}" decoding="async" alt="${u.escapeHtml(p.title)}" class="case-hero-img">
           </figure>
-          <p style="font-size:1.3rem;opacity:0.7;margin-top:12px;text-align:center;">Click any screenshot to open the full-screen gallery lightbox.</p>
+          <p style="font-size:1.3rem;opacity:0.7;margin-top:12px;text-align:center;">Click to view full screen.</p>
         </div>
       </section>
       <section class="section" style="border-top:1px solid var(--border-eerie-black);">
@@ -1601,30 +1875,30 @@
             <div class="panel-card"><span class="badge">The Approach</span><h2 class="title h4">How we built it</h2><p>${u.escapeHtml(p.approach)}</p></div>
           </div>
           <div style="margin-top:40px;">
-            <p class="section-subtitle" style="font-size:1.2rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:14px;">Measured Outcomes</p>
+            <p class="section-subtitle" style="font-size:1.2rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:14px;">At a Glance</p>
             <div class="stats-grid">${p.results.map((r) => `<div class="stat-box"><p class="metric">${u.escapeHtml(r.metric)}</p><p class="label">${u.escapeHtml(r.label)}</p></div>`).join('')}</div>
           </div>
           <div style="margin-top:40px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;">
             <div>
-              <p style="font-size:1.2rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;opacity:0.7;">Stack &amp; Capabilities</p>
+              <p style="font-size:1.2rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;opacity:0.7;">Capabilities</p>
               <div class="tag-list">${p.stack.map((t) => `<span class="tag-pill">${u.escapeHtml(t)}</span>`).join('')}</div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:12px;">
               ${p.isPublicLive
                 ? `<a href="${u.escapeHtml(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline"><ion-icon name="open-outline" aria-hidden="true"></ion-icon><span>${u.escapeHtml(p.liveLabel || 'Visit Live Site')}</span></a>`
-                : `<button type="button" class="btn-outline" data-demo-preview><ion-icon name="open-outline" aria-hidden="true"></ion-icon><span>Project Overview</span></button>`}
+                : ''}
               ${p.secondaryLiveUrl
                 ? `<a href="${u.escapeHtml(p.secondaryLiveUrl)}" target="_blank" rel="noopener noreferrer" class="btn-outline"><ion-icon name="logo-google-playstore" aria-hidden="true"></ion-icon><span>${u.escapeHtml(p.secondaryLiveLabel || 'View App')}</span></a>`
                 : ''}
-              <a href="#/quote" class="btn-primary-solid"><span>Start Similar Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
+              <a href="#/quote" class="btn-primary-solid"><span>Discuss Your Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
             </div>
           </div>
 
           ${Array.isArray(p.highlights) && p.highlights.length ? `
             <div style="margin-top:56px;padding-top:44px;border-top:1px solid var(--border-eerie-black);">
               <p class="section-subtitle" style="font-size:1.2rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">Inside The Product</p>
-              <h2 class="title h3" style="margin-bottom:26px;">Key Modules &amp; Product Architecture</h2>
-              <div class="cards-grid-3">
+              <h2 class="title h3" style="margin-bottom:26px;">Key Features</h2>
+              <div class="cards-grid-2">
                 ${p.highlights.map((h, hIdx) => `
                   <article class="panel-card">
                     <span class="badge">0${hIdx + 1}</span>
@@ -1645,12 +1919,12 @@
       </section>
       <section class="section" style="border-top:1px solid var(--border-eerie-black);">
         <div class="container">
-          <div class="case-gallery-header">
+          ${hasGallery ? `<div class="case-gallery-header">
             <h2 class="title h3">Project Gallery</h2>
             <span class="case-gallery-mode-pill" data-gallery-mode-label>${initialGalleryLayout === 'mobile' ? 'Mobile Views' : initialGalleryLayout === 'masonry' ? 'Mixed · Masonry' : 'Web Views'}</span>
           </div>
-          <div class="case-gallery-grid" data-gallery-layout="${u.escapeHtml(initialGalleryLayout)}" data-case-gallery>${galleryItems.map((item, i) => `<figure class="case-gallery-item${item.type ? ' is-' + u.escapeHtml(item.type) : ''}" data-gallery-open="${i}"${item.type ? ` data-orientation="${item.type === 'mobile' ? 'portrait' : 'landscape'}"` : ''} role="button" tabindex="0" aria-label="Open screenshot ${i + 1} of ${u.escapeHtml(p.client)}"><img src="${u.escapeHtml(item.src)}" loading="lazy" decoding="async" alt="${u.escapeHtml(item.caption || `${p.title} screenshot ${i + 1}`)}" class="case-gallery-img"><span class="case-gallery-type-chip" aria-hidden="true">${item.type === 'mobile' ? 'Mobile' : item.type === 'web' ? 'Web' : ''}</span></figure>`).join('')}</div>
-          <nav class="pager-nav" aria-label="Adjacent projects">
+          <div class="case-gallery-grid" data-gallery-layout="${u.escapeHtml(initialGalleryLayout)}" data-case-gallery>${galleryItems.map((item, i) => `<figure class="case-gallery-item${item.type ? ' is-' + u.escapeHtml(item.type) : ''}" data-gallery-open="${i}"${item.type ? ` data-orientation="${item.type === 'mobile' ? 'portrait' : 'landscape'}"` : ''} role="button" tabindex="0" aria-label="Open screenshot ${i + 1} of ${u.escapeHtml(p.client)}"><img src="${u.escapeHtml(item.src)}" loading="lazy" decoding="async" alt="${u.escapeHtml(item.caption || `${p.title} screenshot ${i + 1}`)}" class="case-gallery-img"><span class="case-gallery-type-chip" aria-hidden="true">${item.type === 'mobile' ? 'Mobile' : item.type === 'web' ? 'Web' : ''}</span></figure>`).join('')}</div>` : ''}
+          <nav class="pager-nav" aria-label="Adjacent projects"${hasGallery ? '' : ' style="margin-top:0;"'}>
             <a href="#/projects/${encodeURIComponent(prev.slug)}" class="pager-link"><span style="font-size:1.2rem;text-transform:uppercase;letter-spacing:1.8px;opacity:0.7;">← Previous Project</span><span class="title h5">${u.escapeHtml(prev.title)}</span></a>
             <a href="#/projects/${encodeURIComponent(next.slug)}" class="pager-link next"><span style="font-size:1.2rem;text-transform:uppercase;letter-spacing:1.8px;opacity:0.7;">Next Project →</span><span class="title h5">${u.escapeHtml(next.title)}</span></a>
           </nav>
@@ -1736,13 +2010,6 @@
 
     // Initialize shared inline Read more / Show less on embedded client review
     root.querySelectorAll('[data-review-quote]').forEach((quoteEl) => setupReviewClamp(quoteEl));
-    root.querySelector('[data-demo-preview]')?.addEventListener('click', () => {
-      ui.openModal({
-        eyebrow: 'Project Overview',
-        title: p.client,
-        bodyHtml: `<p style="margin-bottom:18px;">Detailed architecture notes and walkthroughs for <strong>${u.escapeHtml(p.client)}</strong> are available on request due to client confidentiality.</p><figure class="img-holder" style="--width: 1000; --height: 560;"><img src="${u.escapeHtml(p.image)}" alt="${u.escapeHtml(p.title)}" class="img-cover"></figure><div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:12px;"><a href="#/quote" class="btn-primary-solid" data-modal-close>Request Similar Build</a><button type="button" class="btn-outline" data-modal-close>Close Preview</button></div>`
-      });
-    });
   }
 
   /* =========================================================
@@ -1771,7 +2038,7 @@
             <div><p class="label">LinkedIn</p><p class="value"><a href="${r.linkedin}" target="_blank" rel="noopener noreferrer">View Profile ↗</a></p></div>
           </div>
           <div class="no-print" style="margin-top:32px;display:flex;flex-wrap:wrap;gap:14px;">
-            <a href="${u.escapeHtml(data.profile.cvPath)}" download="Nitesh-Yadav-CV.pdf" class="btn-primary-solid" data-download-cv><ion-icon name="cloud-download-outline" aria-hidden="true"></ion-icon><span>Download Real PDF CV</span></a>
+            <a href="${u.escapeHtml(data.profile.cvPath)}" download="Nitesh-Yadav-CV.pdf" class="btn-primary-solid" data-download-cv><ion-icon name="cloud-download-outline" aria-hidden="true"></ion-icon><span>Download CV</span></a>
             <a href="${u.escapeHtml(data.profile.cvPath)}" target="_blank" rel="noopener noreferrer" class="btn-outline"><ion-icon name="document-text-outline" aria-hidden="true"></ion-icon><span>Open PDF in New Tab</span></a>
             <button type="button" class="btn-outline" data-print-cv><ion-icon name="print-outline" aria-hidden="true"></ion-icon><span>Print PDF</span></button>
           </div>
@@ -1826,7 +2093,7 @@
             <h2 class="title h4">Let's build reliable software together.</h2>
             <p>${u.escapeHtml(r.collaboration)}</p>
             <div class="no-print" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;">
-              <a href="#/quote" class="btn-primary-solid"><span>Start a Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
+              <a href="#/quote" class="btn-primary-solid"><span>Discuss Your Project</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></a>
               <a href="mailto:${u.escapeHtml(r.email)}" class="btn-outline">Email Nitesh</a>
             </div>
           </div>
@@ -1869,8 +2136,8 @@
       <section class="page-hero">
         <div class="container">
           <p class="breadcrumb"><a href="#/">Home</a> / Get A Quote</p>
-          <h1 class="title">Estimate your next project.</h1>
-          <p class="lead">Select services, scope, and timeline below to get an instant estimate and send your request straight to my inbox.</p>
+          <h1 class="title">Tell me about your project.</h1>
+          <p class="lead">Choose what you need to see an instant estimate, then send me the details.</p>
         </div>
       </section>
       <section class="section">
@@ -1884,20 +2151,20 @@
               </div>
               <h2 class="title h4">2. Project scope</h2>
               <div class="choice-grid">
-                <label class="choice-card"><input type="radio" name="scope" value="starter"><strong>Starter / MVP</strong><span>Focused core launch</span></label>
-                <label class="choice-card selected"><input type="radio" name="scope" value="standard" checked><strong>Growth / Custom</strong><span>Design system + APIs</span></label>
-                <label class="choice-card"><input type="radio" name="scope" value="enterprise"><strong>Full Suite</strong><span>Web + mobile + cloud</span></label>
+                <label class="choice-card"><input type="radio" name="scope" value="starter"><strong>Starter</strong><span>A small launch with core features</span></label>
+                <label class="choice-card selected"><input type="radio" name="scope" value="standard" checked><strong>Standard</strong><span>A complete custom product</span></label>
+                <label class="choice-card"><input type="radio" name="scope" value="enterprise"><strong>Complete</strong><span>A larger, multi-part build</span></label>
               </div>
               <h2 class="title h4">3. Delivery pace</h2>
               <div class="choice-grid">
-                <label class="choice-card selected"><input type="radio" name="speed" value="relaxed" checked><strong>Standard Pace</strong><span>Best value</span></label>
-                <label class="choice-card"><input type="radio" name="speed" value="rush"><strong>Priority Rush</strong><span>+25% expedited</span></label>
+                <label class="choice-card selected"><input type="radio" name="speed" value="relaxed" checked><strong>Regular</strong><span>Normal timeline</span></label>
+                <label class="choice-card"><input type="radio" name="speed" value="rush"><strong>Priority</strong><span>Faster delivery (+25%)</span></label>
               </div>
               <h2 class="title h4" style="margin-bottom:14px;">4. Your details</h2>
-              <div class="field-group"><input type="text" name="name" placeholder="Full name" required class="input-field"></div>
-              <div class="field-group"><input type="email" name="email" placeholder="Work email address" required class="input-field"></div>
-              <div class="field-group"><textarea name="details" placeholder="Briefly describe your goals, pages, or target launch date..." class="input-field"></textarea></div>
-              <button type="submit" class="btn-primary-solid"><span>Submit Quote Request</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></button>
+              <div class="field-group"><input type="text" name="name" placeholder="Your name" required class="input-field"></div>
+              <div class="field-group"><input type="email" name="email" placeholder="Your email" required class="input-field"></div>
+              <div class="field-group"><textarea name="details" placeholder="What would you like to build?" class="input-field"></textarea></div>
+              <button type="submit" class="btn-primary-solid"><span>Send Request</span><ion-icon name="arrow-forward" aria-hidden="true"></ion-icon></button>
               <div class="form-status" data-quote-status role="status" aria-live="polite"></div>
             </div>
             <aside class="estimate-box" aria-label="Live estimate summary">
@@ -1909,7 +2176,7 @@
                 <div style="display:flex;justify-content:space-between;gap:12px;"><span style="opacity:0.7;">Response Time</span><strong style="color:var(--text-white);">Within 24 hours</strong></div>
                 <div style="display:flex;justify-content:space-between;gap:12px;"><span style="opacity:0.7;">Revisions Included</span><strong style="color:var(--text-white);">3 rounds</strong></div>
               </div>
-              <p style="font-size:1.25rem;opacity:0.65;margin-top:20px;">Your inquiry is sent privately to my email inbox and is never displayed publicly on this website.</p>
+              <p style="font-size:1.25rem;opacity:0.65;margin-top:20px;">Your details are sent privately to me.</p>
             </aside>
           </form>
         </div>
@@ -1924,8 +2191,8 @@
     const statusEl = root.querySelector('[data-quote-status]');
 
     const svcMap = Object.fromEntries(data.services.map((s) => [s.slug, { base: s.startingPrice, label: s.title, weeks: s.turnaround }]));
-    const scopeMap = { starter: { mult: 1.0, label: 'Starter / MVP' }, standard: { mult: 1.65, label: 'Growth / Custom' }, enterprise: { mult: 2.5, label: 'Full Suite' } };
-    const speedMap = { relaxed: { mult: 1.0, label: 'Standard Pace' }, rush: { mult: 1.25, label: 'Priority Rush (+25%)' } };
+    const scopeMap = { starter: { mult: 1.0, label: 'Starter' }, standard: { mult: 1.65, label: 'Standard' }, enterprise: { mult: 2.5, label: 'Complete' } };
+    const speedMap = { relaxed: { mult: 1.0, label: 'Regular pace' }, rush: { mult: 1.25, label: 'Priority (+25%)' } };
 
     if (query.get('service') && svcMap[query.get('service')]) {
       form.querySelectorAll('input[name="services"]').forEach((cb) => { cb.checked = cb.value === query.get('service'); });
@@ -1939,7 +2206,7 @@
       const speed = form.querySelector('input[name="speed"]:checked')?.value || 'relaxed';
       if (!selected.length) {
         estPrice.textContent = '$0';
-        estBreakdown.textContent = 'Select at least one service to calculate an estimate.';
+        estBreakdown.textContent = 'Choose a service to see an estimate.';
         estTimeline.textContent = '—';
         return { total: 0, high: 0, services: [] };
       }
@@ -1962,8 +2229,8 @@
       const name = form.elements.name.value.trim();
       const email = form.elements.email.value.trim();
       const details = form.elements.details.value.trim();
-      if (!est.services.length) { statusEl.className = 'form-status show error'; statusEl.textContent = 'Please select at least one service above.'; return; }
-      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { statusEl.className = 'form-status show error'; statusEl.textContent = 'Please enter your name and a valid email address.'; return; }
+      if (!est.services.length) { statusEl.className = 'form-status show error'; statusEl.textContent = 'Please choose at least one service.'; return; }
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { statusEl.className = 'form-status show error'; statusEl.textContent = 'Please enter your name and a valid email.'; return; }
 
       const submitBtn = form.querySelector('[type="submit"]');
       const orig = submitBtn.innerHTML;
@@ -2004,14 +2271,14 @@
 
         statusEl.className = 'form-status show success';
         statusEl.textContent = emailed
-          ? `Quote request sent directly to my email inbox! Estimated range: $${est.total.toLocaleString()}–$${est.high.toLocaleString()}. I will reply within 24 hours.`
+          ? 'Thanks! I\'ll reply within 24 hours.'
           : 'Email service is not configured yet. Please add your Web3Forms key in assets/js/data.js.';
-        ui.showToast(emailed ? 'Quote request sent!' : 'Web3Forms key required.');
+        ui.showToast(emailed ? 'Request sent!' : 'Web3Forms key required.');
         form.elements.details.value = '';
       } catch (err) {
         statusEl.className = 'form-status show error';
-        statusEl.textContent = `Could not send quote: ${err.message || 'Network error'}. Please try again.`;
-        ui.showToast('Failed to send quote.', 'alert-circle-outline');
+        statusEl.textContent = 'Your request couldn\'t be sent. Please try again.';
+        ui.showToast('Request not sent.', 'alert-circle-outline');
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = orig;
@@ -2024,7 +2291,7 @@
   /* =========================================================
      LEGAL PAGES  (#/privacy, #/terms, #/cookies, #/disclaimer)
   ========================================================= */
-  const LEGAL_UPDATED = 'December 26, 2026';
+  const LEGAL_UPDATED = 'December 28, 2026';
 
   function renderLegalShell({ slug, title, eyebrow, intro, sections }) {
     const navItems = [
@@ -2131,7 +2398,7 @@
         },
         {
           heading: 'Third-Party Links & Resources',
-          body: '<p>This website links to external platforms such as LinkedIn, GitHub, Behance, Dribbble, Facebook, and Google Maps. We do not control and are not responsible for the content, availability, or privacy practices of external sites.</p>'
+          body: '<p>This website links to external platforms such as LinkedIn, Google Play, Google Maps, and the websites of featured projects and clients. We do not control and are not responsible for the content, availability, or privacy practices of external sites.</p>'
         },
         {
           heading: 'Limitation of Liability',
@@ -2139,7 +2406,7 @@
         },
         {
           heading: 'Governing Law',
-          body: '<p>These Terms &amp; Conditions are governed by and construed in accordance with the laws of <strong>India</strong>, with jurisdiction in the competent courts of <strong>Chandigarh, Punjab, India</strong>.</p>'
+          body: '<p>These Terms &amp; Conditions are governed by and construed in accordance with the laws of <strong>India</strong>, with jurisdiction in the competent courts of <strong>Punjab, India</strong>.</p>'
         }
       ]
     });
@@ -2184,8 +2451,8 @@
           body: '<p>Figures displayed inside the Quote Builder (<code>#/quote</code>) and service package cards are rough planning estimates based on typical scope. Actual cost and schedule depend on final functional requirements, integrations, and written agreement.</p>'
         },
         {
-          heading: 'Portfolio Showcase & Demo Content',
-          body: '<p>Certain template showcase cards, sample case-study metrics, interviews, awards, and testimonials serve illustrative presentation purposes alongside real experience and projects listed in the downloadable resume (<a href="#/cv" class="legal-link">View CV</a>).</p>'
+          heading: 'Portfolio Content',
+          body: '<p>Case studies describe work delivered by Nitesh Yadav, the W3share Dev Team, or Nitesh’s employers. Product names and logos belong to their respective owners. Experience details are also listed in the resume (<a href="#/cv" class="legal-link">View CV</a>).</p>'
         },
         {
           heading: 'No Professional Legal or Financial Advice',
@@ -2195,219 +2462,76 @@
     });
   }
 
-  /* =========================================================
-     W3SHARE PRODUCT PAGE  (#/w3share)
-  ========================================================= */
-  function renderW3share() {
-    const tickerItems = [
-      { icon: 'flash-outline', label: 'Share files instantly' },
-      { icon: 'document-text-outline', label: 'Send text & links' },
-      { icon: 'laptop-outline', label: 'Works across devices' },
-      { icon: 'link-outline', label: 'Quick share links' },
-      { icon: 'lock-open-outline', label: 'No sign-up required' }
-    ];
-
-    return `
-      <section class="w3s-page">
-        <div class="w3s-hero-card">
-          <div class="w3s-hero-inner">
-            <div class="w3s-brand-pill">
-              <span class="w3s-brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
-                  <circle cx="12" cy="12" r="10" fill="currentColor"/>
-                  <circle cx="12" cy="11.2" r="3.4" fill="#0a3abd"/>
-                </svg>
-              </span>
-              <span class="w3s-brand-name">W3share</span>
-            </div>
-
-            <h1 class="title w3s-title">Share files &amp; text<br>without signing up</h1>
-            <p class="w3s-subtitle">Send files, links, and text in seconds &mdash; no account, no login, and no app to install. Share from any device and let others open it instantly.</p>
-
-            <div class="w3s-mode-switch" role="tablist" aria-label="W3share action mode">
-              <button type="button" class="w3s-mode-btn" role="tab" aria-selected="false" data-w3s-mode="share">
-                <ion-icon name="share-outline" aria-hidden="true"></ion-icon>
-                <span>Share</span>
-              </button>
-              <button type="button" class="w3s-mode-btn active" role="tab" aria-selected="true" data-w3s-mode="subscribe">
-                <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
-                <span>Subscribe</span>
-              </button>
-            </div>
-
-            <div class="w3s-panel active" data-w3s-panel="subscribe">
-              <form class="w3s-input-bar" data-w3s-subscribe-form novalidate>
-                <input type="email" name="email" required placeholder="Enter your email address to subscribe..." aria-label="Email address" class="w3s-input">
-                <button type="submit" class="w3s-send-btn" aria-label="Subscribe for updates">
-                  <ion-icon name="arrow-up-outline" aria-hidden="true"></ion-icon>
-                </button>
-              </form>
-              <p class="w3s-hint">
-                <ion-icon name="return-down-forward-outline" aria-hidden="true"></ion-icon>
-                <span>Get updates straight to your inbox</span>
-              </p>
-              <p class="w3s-status" data-w3s-status aria-live="polite"></p>
-            </div>
-
-            <div class="w3s-panel" data-w3s-panel="share" hidden>
-              <div class="w3s-share-box">
-                <div class="w3s-share-copy">
-                  <ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>
-                  <span>Ready to share files, links, or text in seconds &mdash; no login needed.</span>
-                </div>
-                <a href="https://w3share.dev" target="_blank" rel="noopener noreferrer" class="w3s-share-cta">
-                  <span>Open W3share</span>
-                  <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
-                </a>
-              </div>
-              <p class="w3s-hint">
-                <ion-icon name="link-outline" aria-hidden="true"></ion-icon>
-                <span>One simple link across all your devices</span>
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div class="w3s-strip">
-          <p class="w3s-strip-lead">
-            <span>One simple link</span>
-            <span class="w3s-strip-pill">No login required</span>
-            <span>to share across devices</span>
-          </p>
-          <div class="w3s-ticker" aria-label="W3share highlights">
-            <div class="w3s-ticker-track">
-              ${tickerItems.map((it) => `<span class="w3s-ticker-item"><ion-icon name="${it.icon}" aria-hidden="true"></ion-icon><span>${u.escapeHtml(it.label)}</span></span>`).join('')}
-              ${tickerItems.map((it) => `<span class="w3s-ticker-item" aria-hidden="true"><ion-icon name="${it.icon}" aria-hidden="true"></ion-icon><span>${u.escapeHtml(it.label)}</span></span>`).join('')}
-            </div>
-          </div>
-        </div>
-      </section>`;
-  }
-
-  function hydrateW3share(root) {
-    const modeBtns = Array.from(root.querySelectorAll('[data-w3s-mode]'));
-    const panels = Array.from(root.querySelectorAll('[data-w3s-panel]'));
-    modeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const mode = btn.dataset.w3sMode;
-        modeBtns.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('active', active);
-          b.setAttribute('aria-selected', String(active));
-        });
-        panels.forEach((p) => {
-          const match = p.dataset.w3sPanel === mode;
-          p.classList.toggle('active', match);
-          p.hidden = !match;
-        });
-      });
-    });
-
-    const form = root.querySelector('[data-w3s-subscribe-form]');
-    const statusEl = root.querySelector('[data-w3s-status]');
-    if (form) {
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const email = form.email.value.trim();
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          if (statusEl) statusEl.textContent = 'Please enter a valid email address.';
-          ui.showToast('Enter a valid email address.', 'alert-circle-outline');
-          return;
-        }
-        const submitBtn = form.querySelector('button[type="submit"]');
-        submitBtn.disabled = true;
-        if (statusEl) statusEl.textContent = 'Subscribing...';
-        try {
-          const res = await fetch('https://api.web3forms.com/submit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-              access_key: data.web3forms?.accessKey || 'c08c03d8-8a30-4a67-8826-162c4246c6d7',
-              subject: 'New W3share Updates Subscriber',
-              from_name: 'W3share Portfolio Page',
-              email,
-              message: `New W3share launch/updates subscriber: ${email}`
-            })
-          });
-          const json = await res.json().catch(() => ({}));
-          if (!res.ok || json.success === false) throw new Error(json.message || 'Could not subscribe.');
-          form.reset();
-          if (statusEl) statusEl.textContent = 'Subscribed! Updates will arrive in your inbox.';
-          ui.showToast('Subscribed to W3share updates!', 'checkmark-circle-outline');
-        } catch (err) {
-          if (statusEl) statusEl.textContent = `Could not subscribe right now: ${err.message || 'Network error'}.`;
-          ui.showToast('Subscription failed. Try again.', 'alert-circle-outline');
-        } finally {
-          submitBtn.disabled = false;
-        }
-      });
-    }
-  }
-
   window.PortfolioViews = {
     home: {
-      title: 'Nitesh Yadav — Product Engineer | Business Tech Solutions, CRMs & AI | w3share Dev Team',
-      description: 'Product Engineer helping businesses grow with custom CRM platforms, WhatsApp Business API automation, MCP & agentic AI workflows, and scalable web apps—delivered directly by w3share Dev Team.',
+      title: 'Nitesh Yadav — Product Engineer | W3share Dev Team',
+      description: 'Custom software, CRMs, and mobile apps for businesses and agencies, built by Product Engineer Nitesh Yadav and the W3share Dev Team.',
       render: renderHome,
       hydrate: hydrateHome
     },
     about: {
-      title: 'About Us — w3share Dev Team | Direct Specialist Freelancers',
-      description: 'Meet w3share Dev Team: a collective of specialist freelancers delivering agency-grade backend, AI, full stack, and design work directly with zero mediator cost.',
+      title: 'About — W3share Dev Team',
+      description: 'Meet the W3share Dev Team, the engineers and designers building web and mobile products for businesses and agencies.',
       render: renderAbout,
       hydrate: null
     },
     services: {
-      title: 'Services — Full Stack, AI/MCP, Design & Mobile | w3share Dev Team',
-      description: 'Explore custom backend engineering, WhatsApp Business API CRMs, MCP & OCR AI automation, UI/UX design, and Shopify/mobile integrations at nominal direct pricing.',
+      title: 'Services — W3share Dev Team',
+      description: 'Website development, mobile apps, custom software and AI, branding, and UX design from the W3share Dev Team.',
       render: renderServices,
       hydrate: null
     },
     serviceDetail: {
-      title: (slug) => `${data.services.find((s) => s.slug === slug)?.title || 'Service'} — Nitesh Yadav | w3share Dev Team`,
+      title: (slug) => `${data.services.find((s) => s.slug === slug)?.title || 'Service'} — W3share Dev Team`,
       description: (slug) => data.services.find((s) => s.slug === slug)?.summary || data.seo.defaultDescription,
       render: renderServiceDetail,
       hydrate: null
     },
     projects: {
-      title: 'Work & Case Studies — CRM, AI/MCP & SaaS | Nitesh Yadav',
-      description: 'Browse real CRM, WhatsApp Business API, MCP integration, OCR card scanning, and SaaS platforms built by Nitesh Yadav and w3share Dev Team.',
+      title: 'Projects — Nitesh Yadav | W3share Dev Team',
+      description: 'Case studies of web and mobile products built by Nitesh Yadav and the W3share Dev Team.',
       render: renderProjects,
       hydrate: hydrateProjects
     },
+    reviews: {
+      title: 'Client Reviews — Nitesh Yadav',
+      description: 'What clients say about working with Nitesh Yadav and the W3share Dev Team.',
+      render: renderReviews,
+      hydrate: hydrateReviews
+    },
     projectDetail: {
-      title: (slug) => `${data.projects.find((p) => p.slug === slug)?.title || 'Project'} — Case Study | Nitesh Yadav`,
+      title: (slug) => `${data.projects.find((p) => p.slug === slug)?.title || 'Project'} | Nitesh Yadav`,
       description: (slug) => data.projects.find((p) => p.slug === slug)?.summary || data.seo.defaultDescription,
       render: renderProjectDetail,
       hydrate: hydrateProjectDetail
     },
     cv: {
-      title: 'Resume / CV — Nitesh Yadav | Full Stack & Backend Engineer',
-      description: 'Download the official PDF resume of Nitesh Yadav: 4+ years experience in Node.js, Next.js, Python, PostgreSQL, AWS, WhatsApp CRMs, MCP & agentic AI.',
+      title: 'Resume — Nitesh Yadav',
+      description: 'Resume of Nitesh Yadav, a software developer with 4+ years of experience in backend, web, and AI automation.',
       render: renderCV,
       hydrate: hydrateCV
     },
     quote: {
-      title: 'Get A Quote — Direct Freelance Estimate | w3share Dev Team',
-      description: 'Calculate a transparent, nominal project estimate with zero agency markup and send your requirements privately to Nitesh Yadav and w3share Dev Team.',
+      title: 'Get a Quote — Nitesh Yadav',
+      description: 'Get an instant estimate for your project and send the details to Nitesh Yadav.',
       render: renderQuote,
       hydrate: hydrateQuote
     },
     privacy: {
-      title: 'Privacy Policy — Nitesh Yadav | w3share Dev Team',
-      description: 'Read how Nitesh Yadav and w3share Dev Team handle contact and quote inquiries privately via Web3Forms with zero public storage.',
+      title: 'Privacy Policy — Nitesh Yadav',
+      description: 'How contact and quote submissions on this website are handled.',
       render: renderPrivacy,
       hydrate: null
     },
     terms: {
-      title: 'Terms & Conditions — Nitesh Yadav | w3share Dev Team',
-      description: 'Website usage terms, IP ownership, non-binding estimate terms, and governing law for w3share Dev Team.',
+      title: 'Terms & Conditions — Nitesh Yadav',
+      description: 'Terms for using this portfolio website.',
       render: renderTerms,
       hydrate: null
     },
     cookies: {
-      title: 'Cookie & Storage Policy — Nitesh Yadav | w3share Dev Team',
-      description: 'Clear breakdown of cookies and browser localStorage used on this lightweight portfolio website—no ad trackers.',
+      title: 'Cookie Policy — Nitesh Yadav',
+      description: 'How this website uses cookies and browser storage.',
       render: renderCookies,
       hydrate(root) {
         root.querySelector('[data-reset-cookies]')?.addEventListener('click', () => {
@@ -2416,15 +2540,9 @@
         });
       }
     },
-    w3share: {
-      title: 'W3share — Share Files & Text Without Signing Up | Nitesh Yadav',
-      description: 'Send files, links, and text in seconds — no account, no login, and no app to install. Built by Nitesh Yadav and w3share Dev Team.',
-      render: renderW3share,
-      hydrate: hydrateW3share
-    },
     disclaimer: {
-      title: 'Disclaimer — Nitesh Yadav | w3share Dev Team',
-      description: 'Important notes regarding project estimates, showcase content, and general informational use.',
+      title: 'Disclaimer — Nitesh Yadav',
+      description: 'Notes on pricing estimates and portfolio content.',
       render: renderDisclaimer,
       hydrate: null
     }

@@ -1,25 +1,25 @@
 'use strict';
 
 /**
- * Centralized portfolio data — Nitesh Yadav & w3share Dev Team
+ * Centralized portfolio data — Nitesh Yadav & W3share Dev Team
  * Grounded in real resume experience, CRM platforms, AI/MCP automation, and direct freelance delivery.
  */
 
 window.PORTFOLIO_DATA = {
   seo: {
-    siteName: 'Nitesh Yadav · w3share Dev Team',
-    siteUrl: 'https://w3share.dev',
-    defaultTitle: 'Nitesh Yadav — Product Engineer | Business Tech Solutions, CRMs & AI | w3share Dev Team',
-    defaultDescription: 'Product Engineer helping businesses grow with custom CRM platforms, WhatsApp Business API automation, MCP & agentic AI workflows, and scalable web apps—delivered directly by w3share Dev Team with zero agency overhead.',
+    siteName: 'Nitesh Yadav · W3share Dev Team',
+    siteUrl: 'https://developers.w3share.in',
+    defaultTitle: 'Nitesh Yadav — Product Engineer | W3share Dev Team',
+    defaultDescription: 'Custom software, CRMs, and mobile apps for businesses and agencies, built by Product Engineer Nitesh Yadav and the W3share Dev Team.',
     ogImage: './assets/images/hero-banner.jpg?v=3'
   },
 
   profile: {
     name: 'Nitesh Yadav',
-    brand: 'w3share Dev Team',
-    role: 'Product Engineer | Backend, AI & Business Automation',
-    tagline: 'Get Your Product Identity From Me.',
-    location: 'Chandigarh, Punjab, India',
+    brand: 'W3share Dev Team',
+    role: 'Product Engineer',
+    tagline: 'Custom software for businesses and agencies.',
+    location: 'Punjab, India',
     phonePrimary: '+91 62390 49899',
     phonePrimaryHref: 'tel:+916239049899',
     phoneSecondary: '',
@@ -31,13 +31,10 @@ window.PORTFOLIO_DATA = {
     web3forms: {
       endpoint: 'https://api.web3forms.com/submit',
       accessKey: 'c08c03d8-8a30-4a67-8826-162c4246c6d7',
-      fromName: 'w3share Dev Team Portfolio'
+      fromName: 'W3share Dev Team Portfolio'
     },
     socials: [
-      { label: 'Ln.', name: 'LinkedIn', url: 'https://www.linkedin.com/in/nitesh-yadav-49859827b' },
-      { label: 'Gh.', name: 'GitHub', url: 'https://github.com/' },
-      { label: 'Be.', name: 'Behance', url: 'https://www.behance.net/' },
-      { label: 'Dr.', name: 'Dribbble', url: 'https://dribbble.com/' }
+      { label: 'Ln.', name: 'LinkedIn', url: 'https://www.linkedin.com/in/nitesh-yadav-49859827b' }
     ]
   },
 
@@ -48,31 +45,32 @@ window.PORTFOLIO_DATA = {
       shortTitle: 'Website<br>Development',
       icon: './assets/images/service-icon-web.png?v=4',
       heroImage: './assets/images/damicore-cover.jpg?v=1',
-      summary: 'Fast, responsive business websites, SaaS web applications, landing pages, and conversion-focused front ends built for speed and maintainability.',
-      description: 'From high-converting marketing sites to multi-user web applications, every build combines clean architecture, responsive layouts, strong technical SEO, and direct collaboration with the engineer shipping it.',
+      summary: 'Fast, responsive websites and web apps that turn visitors into customers.',
+      overviewTitle: 'A website built to perform.',
+      description: 'We build marketing sites and web applications that load quickly, work on every screen, and are easy to maintain.',
       startingPrice: 900,
-      turnaround: '2–5 Weeks',
+      turnaround: '2–6 Weeks',
       deliverables: [
-        'Responsive desktop, tablet & mobile web engineering',
-        'SaaS dashboards, portals & interactive web apps',
-        'Technical SEO, semantic markup & fast Core Web Vitals',
-        'Form, payment, CRM & analytics integrations',
-        'Production deployment, SSL, Nginx & handover'
+        'Responsive design for desktop and mobile',
+        'Dashboards, portals, and web apps',
+        'SEO setup and fast loading',
+        'Forms, payments, CRM, and analytics',
+        'Hosting setup, SSL, and handover'
       ],
       process: [
-        { step: '01', title: 'Discovery & Structure', text: 'Clarify your business goals, target audience, page structure, and core actions.' },
-        { step: '02', title: 'Architecture & UI', text: 'Plan responsive layouts, content hierarchy, and reusable components before building.' },
-        { step: '03', title: 'Development', text: 'Build fast, accessible code with regular live previews and direct communication.' },
-        { step: '04', title: 'Launch & Support', text: 'Deploy to production, verify performance across devices, and support post-launch refinements.' }
+        { step: '01', title: 'Discover', text: 'We agree on your goals, audience, and page structure.' },
+        { step: '02', title: 'Design', text: 'We plan the layouts and content before building.' },
+        { step: '03', title: 'Build', text: 'We develop the site and share previews along the way.' },
+        { step: '04', title: 'Launch', text: 'We test across devices, go live, and support you after launch.' }
       ],
       packages: [
-        { name: 'Business Website', price: '$900', timeline: '2–3 weeks', features: ['Multi-page responsive website', 'SEO metadata & fast load times', 'Contact / quote form with email delivery', 'Deployment & SSL setup'] },
-        { name: 'Web App / SaaS Site', price: '$2,400', timeline: '4–6 weeks', featured: true, features: ['Custom React / Next.js / Node.js build', 'Auth, admin panel & database schema', 'API & payment integrations', 'Production deployment & QA'] },
-        { name: 'Dedicated Partner', price: '$1,800/mo', timeline: 'Ongoing', features: ['Direct engineering sprint capacity', 'New features & performance tuning', 'Ongoing fixes & updates', 'Zero agency retainer markup'] }
+        { name: 'Business Website', price: '$900', timeline: '2–3 weeks', features: ['Multi-page responsive website', 'SEO setup and fast loading', 'Contact form with email delivery', 'Deployment and SSL'] },
+        { name: 'Web App / SaaS Site', price: '$2,400', timeline: '4–6 weeks', featured: true, features: ['Custom React, Next.js, or Node.js build', 'Login, admin panel, and database', 'API and payment integrations', 'Testing and deployment'] },
+        { name: 'Dedicated Partner', price: '$1,800/mo', timeline: 'Ongoing', features: ['Reserved monthly development time', 'New features and speed improvements', 'Fixes and updates', 'Direct access to your developer'] }
       ],
       faqs: [
-        { q: 'Will the website work smoothly on mobile and desktop?', a: 'Yes — every page is built responsive-first and tuned for clean readability, spacing, and fast loading on phones, tablets, and desktops.' },
-        { q: 'Do you handle hosting and deployment?', a: 'Yes — we handle VPS/AWS setup, Nginx, SSL certificates, domain configuration, and clean production deploys.' }
+        { q: 'Will the website work on mobile?', a: 'Yes. Every page is built and tested for phones, tablets, and desktops.' },
+        { q: 'Do you handle hosting and deployment?', a: 'Yes. We set up hosting, SSL, and your domain, then launch the site.' }
       ],
       relatedProjects: ['damicore-freelance-os', 'leadserra-whatsapp-crm', 'drugventory-pharmacy-pms']
     },
@@ -82,31 +80,32 @@ window.PORTFOLIO_DATA = {
       shortTitle: 'Mobile App<br>Development',
       icon: './assets/images/service-icon-mobile.png?v=4',
       heroImage: './assets/images/pookielove-cover.jpg?v=3',
-      summary: 'Production Android and cross-platform mobile apps engineered for smooth daily use, real-time sync, privacy, and Google Play release.',
-      description: 'From consumer relationship apps to field-agent business companions, we design and ship reliable mobile applications paired with clean backend APIs, push notifications, widgets, and offline-ready workflows.',
+      summary: 'iOS and Android apps built with React Native for smooth everyday use.',
+      overviewTitle: 'One app for iOS and Android.',
+      description: 'We design and build mobile apps for consumers and business teams, complete with the backend, notifications, and store release they need.',
       startingPrice: 1400,
-      turnaround: '4–8 Weeks',
+      turnaround: '3–10 Weeks',
       deliverables: [
-        'Android & cross-platform mobile app development',
-        'Authentication, WhatsApp invites & real-time sync',
-        'Home-screen widgets, push notifications & haptics',
-        'Secure REST API backend & privacy-first storage',
-        'Google Play Store submission & release checklist'
+        'iOS and Android apps with React Native',
+        'Sign-in, invites, and real-time sync',
+        'Push notifications and widgets',
+        'Secure backend and data storage',
+        'App Store and Google Play release support'
       ],
       process: [
-        { step: '01', title: 'Flow & Feature Scoping', text: 'Define core screens, state transitions, notifications, and offline behavior.' },
-        { step: '02', title: 'Mobile UX & Prototype', text: 'Validate ergonomics, tap targets, and navigation directly on mobile viewports.' },
-        { step: '03', title: 'App & API Build', text: 'Develop frontend screens alongside resilient backend APIs and data synchronization.' },
-        { step: '04', title: 'QA & Store Launch', text: 'Test across devices, tune performance, and guide the app smoothly into production.' }
+        { step: '01', title: 'Scope', text: 'We define the core screens and features.' },
+        { step: '02', title: 'Prototype', text: 'We test the navigation and layout on real phones.' },
+        { step: '03', title: 'Build', text: 'We develop the app and its backend together.' },
+        { step: '04', title: 'Launch', text: 'We test on devices and guide the app through store release.' }
       ],
       packages: [
-        { name: 'Companion App / MVP', price: '$1,400', timeline: '3–4 weeks', features: ['Focused mobile MVP workflow', 'Auth + REST API integration', 'Clean responsive UI', 'APK / testing build delivery'] },
-        { name: 'Full Mobile Product', price: '$2,900', timeline: '5–8 weeks', featured: true, features: ['Complete Android / cross-platform app', 'Backend APIs, sync & push notifications', 'Privacy & performance hardening', 'Google Play release support'] },
-        { name: 'App + Web Admin Suite', price: '$4,900', timeline: '6–10 weeks', features: ['Mobile app + web management panel', 'Role-based workflows & analytics', 'Custom integrations & payments', '30 days launch support'] }
+        { name: 'Companion App / MVP', price: '$1,400', timeline: '3–4 weeks', features: ['Focused mobile MVP', 'Sign-in and API integration', 'Clean mobile interface', 'Test builds for iOS and Android'] },
+        { name: 'Full Mobile Product', price: '$2,900', timeline: '5–8 weeks', featured: true, features: ['Complete React Native app for iOS and Android', 'Backend, sync, and push notifications', 'Privacy and performance tuning', 'App Store and Google Play release support'] },
+        { name: 'App + Web Admin Suite', price: '$4,900', timeline: '6–10 weeks', features: ['Mobile app and web admin panel', 'User roles and analytics', 'Custom integrations and payments', '30 days of launch support'] }
       ],
       faqs: [
-        { q: 'Have you shipped live apps on Google Play?', a: 'Yes — including consumer products like PookieLove and business field-agent apps like TIA Insure.' },
-        { q: 'Can the app connect to an existing web panel?', a: 'Yes — we regularly build mobile companions on top of existing REST APIs or architect both web and mobile together.' }
+        { q: 'Do you build for both iOS and Android?', a: 'Yes. Our team builds cross-platform apps with React Native and supports iOS and Android releases.' },
+        { q: 'Can the app connect to an existing website?', a: 'Yes. We can connect the app to your current system or build the web and mobile versions together.' }
       ],
       relatedProjects: ['pookielove-couple-app', 'tia-insure-platform']
     },
@@ -116,31 +115,32 @@ window.PORTFOLIO_DATA = {
       shortTitle: 'Custom Software<br>&amp; AI',
       icon: './assets/images/service-icon-ai.png?v=4',
       heroImage: './assets/images/leadserra-cover.jpg?v=1',
-      summary: 'Tailored CRMs, internal business systems, backend APIs, WhatsApp automation, AI integrations, RAG workflows, and spreadsheet-to-software migrations.',
-      description: 'When off-the-shelf software forces your team to work around its limitations, we engineer custom systems built strictly around your operations—combining robust backends, smart automation, and practical AI capabilities.',
-      startingPrice: 1200,
-      turnaround: '3–6 Weeks',
+      summary: 'Custom CRMs, business systems, and AI automation shaped around how you work.',
+      overviewTitle: 'Software shaped around your business.',
+      description: 'We replace spreadsheets and limiting tools with systems built for your team, adding automation and AI where they save real time.',
+      startingPrice: 950,
+      turnaround: '1–8 Weeks',
       deliverables: [
-        'Custom CRMs, ERPs, POS & operations platforms',
-        'Backend architecture, REST APIs & RBAC security',
-        'WhatsApp Business API, webhooks & payment flows',
-        'AI API integrations, RAG pipelines & OCR automation',
-        'Database design, migration & AWS/Linux deployment'
+        'Custom CRMs and operations platforms',
+        'Backend APIs with secure user roles',
+        'WhatsApp and payment integrations',
+        'AI, RAG, and OCR automation',
+        'Data migration and cloud deployment'
       ],
       process: [
-        { step: '01', title: 'Workflow Discovery', text: 'Analyze existing spreadsheets, bottlenecks, roles, and integration points.' },
-        { step: '02', title: 'Architecture & Plan', text: 'Design clean relational schemas, APIs, and pragmatic automation boundaries.' },
-        { step: '03', title: 'Iterative Delivery', text: 'Build in focused milestones with direct access to the engineer owning the system.' },
-        { step: '04', title: 'Deploy & Support', text: 'Ship reliably to production with documentation, handover, and ongoing improvements.' }
+        { step: '01', title: 'Discover', text: 'We map your current workflow and find the bottlenecks.' },
+        { step: '02', title: 'Plan', text: 'We design the data, integrations, and automation.' },
+        { step: '03', title: 'Build', text: 'We deliver in milestones you can review.' },
+        { step: '04', title: 'Launch', text: 'We deploy, hand over documentation, and support improvements.' }
       ],
       packages: [
-        { name: 'Automation / API Sprint', price: '$950', timeline: '1–2 weeks', features: ['Focused API, OCR or AI workflow', 'Structured JSON & webhook sync', 'Validation & error handling', 'Clean technical documentation'] },
-        { name: 'Custom Business System', price: '$2,600', timeline: '4–6 weeks', featured: true, features: ['Tailored CRM / operations web app', 'Multi-user RBAC & database model', 'WhatsApp / payment / AI integrations', 'Production deployment & QA'] },
-        { name: 'Full Automation Suite', price: '$4,200', timeline: '6–8 weeks', features: ['Multi-module system + AI workflows', 'Custom reporting & analytics', 'Third-party API ecosystem sync', 'Ongoing optimization support'] }
+        { name: 'Automation / API Sprint', price: '$950', timeline: '1–2 weeks', features: ['One API, OCR, or AI workflow', 'Data sync between tools', 'Validation and error handling', 'Technical documentation'] },
+        { name: 'Custom Business System', price: '$2,600', timeline: '4–6 weeks', featured: true, features: ['Custom CRM or operations app', 'Multi-user roles and database', 'WhatsApp, payment, or AI integrations', 'Testing and deployment'] },
+        { name: 'Full Automation Suite', price: '$4,200', timeline: '6–8 weeks', features: ['Multi-module system with AI workflows', 'Custom reporting and analytics', 'Third-party integrations', 'Ongoing optimization support'] }
       ],
       faqs: [
-        { q: 'Can you replace our Excel-based workflows?', a: 'Yes — we frequently turn multi-sheet manual workflows (such as TIA Insure and custom CRMs) into clean, centralized web and mobile systems.' },
-        { q: 'Do you only use AI where it genuinely fits?', a: 'Always. We apply deterministic software where accuracy matters and AI/OCR/RAG where it saves real manual effort.' }
+        { q: 'Can you replace our Excel-based workflows?', a: 'Yes. We have moved spreadsheet workflows, such as those behind TIA Insure, into web and mobile systems.' },
+        { q: 'Do you only use AI where it fits?', a: 'Yes. We use standard software where accuracy matters and AI where it saves manual effort.' }
       ],
       relatedProjects: ['tia-insure-platform', 'leadserra-whatsapp-crm', 'drugventory-pharmacy-pms']
     },
@@ -150,31 +150,32 @@ window.PORTFOLIO_DATA = {
       shortTitle: 'Brand<br>Building',
       icon: './assets/images/service-icon-brand.png?v=4',
       heroImage: './assets/images/damicore-cover.jpg?v=1',
-      summary: 'Cohesive digital brand positioning, visual identities, typography systems, messaging clarity, and launch-ready assets that make businesses look credible.',
-      description: 'Before a visitor reads your features, they judge how clear and trustworthy your brand feels. We align visual identity, product positioning, copy direction, and digital presentation into one consistent system.',
+      summary: 'A clear, consistent brand identity that makes your business look credible.',
+      overviewTitle: 'A brand people recognize and trust.',
+      description: 'We bring your logo, colors, messaging, and launch visuals together into one consistent identity.',
       startingPrice: 750,
-      turnaround: '2–4 Weeks',
+      turnaround: '1–6 Weeks',
       deliverables: [
-        'Logo direction, mark lockups & favicon kits',
-        'Color palettes, typography & visual guidelines',
-        'Positioning copy, value propositions & case-study stories',
-        'Product showcase visuals & launch collateral',
-        'Consistent brand rules across web, app & social'
+        'Logo, icons, and favicon',
+        'Colors, fonts, and brand guidelines',
+        'Positioning and key messaging',
+        'Launch and product visuals',
+        'Brand rules for web, app, and social'
       ],
       process: [
-        { step: '01', title: 'Positioning Audit', text: 'Clarify what sets your business apart and who you need to convince.' },
-        { step: '02', title: 'Visual Direction', text: 'Craft distinct typography, color systems, and logo/icon applications.' },
-        { step: '03', title: 'Asset System', text: 'Produce web, app icon, social, and pitch-ready presentation assets.' },
-        { step: '04', title: 'Brand Rollout', text: 'Apply the unified identity consistently across your site and product.' }
+        { step: '01', title: 'Position', text: 'We define what sets you apart and who you serve.' },
+        { step: '02', title: 'Design', text: 'We create the logo, colors, and typography.' },
+        { step: '03', title: 'Produce', text: 'We prepare assets for your website, app, and social channels.' },
+        { step: '04', title: 'Roll Out', text: 'We apply the identity across your site and product.' }
       ],
       packages: [
-        { name: 'Identity Starter', price: '$750', timeline: '1–2 weeks', features: ['Primary logo & icon lockups', 'Color palette & font pairing', 'Favicon & social avatar kit', 'Light & dark usage sheet'] },
-        { name: 'Complete Brand System', price: '$1,900', timeline: '3–4 weeks', featured: true, features: ['Full visual identity & guidelines', 'Website messaging & positioning', 'Product cover & launch visuals', 'Direct collaboration & revisions'] },
-        { name: 'Brand + Website Launch', price: '$3,100', timeline: '4–6 weeks', features: ['End-to-end brand identity', 'Responsive marketing website', 'SEO foundation & analytics', 'Unified handoff package'] }
+        { name: 'Identity Starter', price: '$750', timeline: '1–2 weeks', features: ['Logo and icon', 'Colors and fonts', 'Favicon and social avatar', 'Light and dark usage guide'] },
+        { name: 'Complete Brand System', price: '$1,900', timeline: '3–4 weeks', featured: true, features: ['Full visual identity and guidelines', 'Website messaging and positioning', 'Product and launch visuals', 'Revisions with your designer'] },
+        { name: 'Brand + Website Launch', price: '$3,100', timeline: '4–6 weeks', features: ['Complete brand identity', 'Responsive marketing website', 'SEO setup and analytics', 'All source files'] }
       ],
       faqs: [
-        { q: 'Can you refresh an existing brand without starting over?', a: 'Yes — we often refine typography, color contrast, layouts, and messaging around your existing logo and audience.' },
-        { q: 'Will I receive editable source files?', a: '100%. All final assets, SVGs, PNGs, and brand tokens are handed over cleanly.' }
+        { q: 'Can you refresh an existing brand?', a: 'Yes. We can update colors, fonts, layouts, and messaging while keeping your logo.' },
+        { q: 'Will I receive editable source files?', a: 'Yes. You receive all final assets, including SVG and PNG files.' }
       ],
       relatedProjects: ['damicore-freelance-os', 'pookielove-couple-app']
     },
@@ -184,31 +185,32 @@ window.PORTFOLIO_DATA = {
       shortTitle: 'UX &amp; Interface<br>Design',
       icon: './assets/images/service-icon-ux.png?v=4',
       heroImage: './assets/images/drugventory-cover.jpg?v=1',
-      summary: 'Calm, intuitive interfaces, Figma prototypes, dashboard UX, and dark/light design systems engineered for real users and clean development handoff.',
-      description: 'Complex software should still feel straightforward to use. We turn crowded operational workflows into crisp, accessible interfaces built with real responsiveness, visual hierarchy, and developer-ready components.',
+      summary: 'Clear, easy-to-use interfaces designed in Figma and ready for development.',
+      overviewTitle: 'Interfaces people understand right away.',
+      description: 'We turn complex workflows into simple, accessible screens that developers can build accurately.',
       startingPrice: 750,
-      turnaround: '2–4 Weeks',
+      turnaround: '1–4 Weeks',
       deliverables: [
-        'User flows, wireframes & clickable Figma prototypes',
-        'SaaS, CRM & operational dashboard UI design',
-        'Accessible dark & light theme token systems',
-        'Responsive desktop, tablet & mobile screen kits',
-        'Developer-ready specs, states & component handoff'
+        'User flows and clickable Figma prototypes',
+        'Dashboard and app interface design',
+        'Light and dark themes',
+        'Desktop, tablet, and mobile screens',
+        'Developer-ready components'
       ],
       process: [
-        { step: '01', title: 'UX Mapping', text: 'Simplify multi-step user journeys into clear, low-friction flows.' },
-        { step: '02', title: 'Wireframes & Hierarchy', text: 'Prioritize what users need to see and act on first.' },
-        { step: '03', title: 'Visual UI & Prototype', text: 'Craft sharp typography, spacing, dark/light contrast, and interactive states.' },
-        { step: '04', title: 'Design-to-Dev Handoff', text: 'Deliver structured tokens and reusable components built for real CSS and code.' }
+        { step: '01', title: 'Map', text: 'We simplify the steps your users take.' },
+        { step: '02', title: 'Wireframe', text: 'We decide what matters most on each screen.' },
+        { step: '03', title: 'Design', text: 'We create the visual design and an interactive prototype.' },
+        { step: '04', title: 'Hand Off', text: 'We deliver reusable components ready for development.' }
       ],
       packages: [
-        { name: 'Landing Page UI', price: '$750', timeline: '1–2 weeks', features: ['Desktop + mobile high-fidelity UI', 'Clear conversion hierarchy', 'Clickable Figma preview', '2 focused revision rounds'] },
-        { name: 'Product Design System', price: '$1,900', timeline: '3–4 weeks', featured: true, features: ['Up to 20 responsive app screens', 'Reusable component library', 'Dark & light mode tokens', 'Direct engineering alignment'] },
-        { name: 'UX Audit & Redesign', price: '$1,400', timeline: '2–3 weeks', features: ['Workflow & usability review', 'Redesigned critical screens', 'Accessibility & contrast fixes', 'Implementation-ready specs'] }
+        { name: 'Landing Page UI', price: '$750', timeline: '1–2 weeks', features: ['Desktop and mobile design', 'Conversion-focused layout', 'Clickable Figma preview', '2 revision rounds'] },
+        { name: 'Product Design System', price: '$1,900', timeline: '3–4 weeks', featured: true, features: ['Up to 20 responsive screens', 'Reusable component library', 'Light and dark themes', 'Handoff with developers'] },
+        { name: 'UX Audit & Redesign', price: '$1,400', timeline: '2–3 weeks', features: ['Usability review', 'Redesigned key screens', 'Accessibility and contrast fixes', 'Developer-ready specs'] }
       ],
       faqs: [
-        { q: 'Will the designs translate cleanly into real code?', a: 'Yes — our UI/UX process works directly alongside engineering so grids, breakpoints, typography, and edge states are realistic from day one.' },
-        { q: 'Do you design both dark and light interfaces?', a: 'Yes — we regularly ship cohesive dark-first operational tools (like Drugventory) and balanced dual-theme products.' }
+        { q: 'Will the designs be easy to build?', a: 'Yes. Our designers work alongside our developers, so layouts and states are practical from the start.' },
+        { q: 'Do you design both dark and light interfaces?', a: 'Yes. We design dark-first tools like Drugventory as well as products with both themes.' }
       ],
       relatedProjects: ['drugventory-pharmacy-pms', 'damicore-freelance-os', 'pookielove-couple-app']
     }
@@ -217,14 +219,14 @@ window.PORTFOLIO_DATA = {
   projects: [
     {
       slug: 'damicore-freelance-os',
-      title: 'Damicore — Business Operations Platform for Freelancers',
+      title: 'Damicore — Freelancer Business Platform',
       category: 'SaaS',
       industry: 'FinTech',
-      subtitle: 'SaaS Product, Financial Operations & CRM',
+      subtitle: 'SaaS · Finance & CRM',
       year: '2026',
-      client: 'Damicore (Amit Mehta, Founder)',
-      role: 'Product Engineering Partner · w3share Dev Team',
-      duration: 'Public Beta · Live',
+      client: 'Damicore',
+      role: 'Product Engineering · W3share Dev Team',
+      status: 'Public Beta',
       isPublicLive: true,
       galleryLayout: 'web',
       logo: './assets/images/logo-damicore.svg',
@@ -239,36 +241,34 @@ window.PORTFOLIO_DATA = {
         './assets/images/damicore-invoices.jpg',
         './assets/images/damicore-expenses.jpg'
       ],
-      summary: 'A unified SaaS platform built for independent consultants, freelancers, and boutique studios to run client acquisition, project execution, GST-compliant invoicing, expense accounting, and financial reporting inside one connected system.',
-      challenge: 'Most independent practitioners manage core business operations across disconnected tools—CRM sheets for leads, task boards for delivery, separate billing software for invoices, and manual records for taxes. As client volume grows, this fragmentation creates blind spots around overdue receivables, unpaid work, follow-up accountability, and true net profitability. Enterprise suites solve the integration gap, yet introduce heavy setup cost, per-seat bloat, and opaque ownership of private financial records.',
-      approach: 'In close partnership with Founder Amit Mehta, we structured Damicore around the real lifecycle of a service business: Lead → Client → Project → Invoice → Cash Collected → Tax-Ready Expense Record. Rather than bolting features together as isolated screens, every entity shares one relational model so revenue totals, outstanding balances, project budgets, and follow-up queues stay reconciled automatically. We prioritized strict financial clarity, GST and UPI readiness for Indian businesses, clean client collaboration, and unconditional data portability.',
+      summary: 'One platform for freelancers and small studios to manage clients, projects, GST invoices, and expenses.',
+      challenge: 'Freelancers often juggle separate tools for leads, projects, invoices, and taxes. That makes it hard to see who owes money and what the business actually earns. Larger suites solve this, but they are costly and complex to set up.',
+      approach: 'We built Damicore around the full client journey, from lead to paid invoice. Every record shares one data model, so revenue, balances, and budgets stay in sync. We also added GST and UPI support and full data export.',
       highlights: [
-        { title: 'Revenue & Operations Overview', text: 'Real-time reconciliation of collected revenue, billed totals, overdue invoices, and due tasks—segmented by reporting period, client, and active engagement.' },
-        { title: 'Lead Pipeline & Client Accounts', text: 'Structured directory linking prospects, active contracts, deal value estimates, communication context, and scheduled follow-ups so revenue opportunities never slip.' },
-        { title: 'Project Delivery & Task Control', text: 'Scope-to-delivery workspace organizing active engagements, review stages, planned work, allocated budgets, target deadlines, and milestone tasks.' },
-        { title: 'GST-Compliant Invoicing & Payments', text: 'End-to-end billing workflow featuring sequential invoice numbering, PDF generation, partial-payment balance tracking, overdue monitoring, and UPI payment integration.' },
-        { title: 'Expense Ledger & Tax Tracking', text: 'Centralized record of software, infrastructure, contractor, equipment, and compliance expenses with category attribution, deductible tagging, and net cash surplus visibility.' },
-        { title: 'Client Portal & Data Ownership', text: 'Dedicated client-facing space for deliverables and updates, launched in free Public Beta with zero data monetization and full JSON/CSV export rights.' }
+        { title: 'Revenue Overview', text: 'See collected revenue, overdue invoices, and due tasks in one dashboard.' },
+        { title: 'Leads & Clients', text: 'Track prospects, deal values, and follow-ups alongside active clients.' },
+        { title: 'GST Invoicing & Payments', text: 'Create GST invoices as PDFs, track partial payments, and accept UPI.' },
+        { title: 'Expenses & Tax Records', text: 'Log expenses by category and see your net earnings.' }
       ],
       results: [
-        { metric: 'Unified', label: 'Lead-to-cash operational data model' },
-        { metric: 'GST + UPI', label: 'Built for real Indian billing compliance' },
-        { metric: '100%', label: 'Customer data ownership & exportability' }
+        { metric: 'All-in-One', label: 'From lead to payment' },
+        { metric: 'GST + UPI', label: 'Ready for Indian billing' },
+        { metric: 'Exportable', label: 'Your data in JSON or CSV' }
       ],
-      stack: ['Full Stack SaaS', 'Relational Data Modeling', 'GST Invoicing & PDF', 'UPI Payments', 'Financial Reporting', 'Client Portal'],
+      stack: ['SaaS Platform', 'CRM', 'Project Management', 'GST Invoicing', 'UPI Payments', 'Client Portal'],
       liveUrl: 'https://damicore.com/',
       liveLabel: 'Visit damicore.com'
     },
     {
       slug: 'pookielove-couple-app',
-      title: 'PookieLove — Private Couple App, Games & Shared Memories',
+      title: 'PookieLove — Private Couples App',
       category: 'Mobile',
       industry: 'Lifestyle',
-      subtitle: 'Consumer Mobile App, Privacy-First & Android Widgets',
+      subtitle: 'Android App · Privacy-First',
       year: '2026',
-      client: 'PookieLove (Amit Mehta)',
-      role: 'Product Engineering Partner · w3share Dev Team',
-      duration: 'Live on Google Play',
+      client: 'PookieLove',
+      role: 'Product Engineering · W3share Dev Team',
+      status: 'Live on Google Play',
       isPublicLive: true,
       liveLabel: 'View on Google Play',
       galleryLayout: 'mobile',
@@ -287,35 +287,33 @@ window.PORTFOLIO_DATA = {
         './assets/images/pookielove-memories.jpg',
         './assets/images/pookielove-widgets.jpg'
       ],
-      summary: 'A private two-person Android application built for dating, married, and long-distance couples—combining mutual-reveal daily prompts, eight two-player games, sealed love notes, screenshot-blocked view-once photos, haptic check-ins, shared memory maps, home-screen widgets, and bilingual English/Hinglish support.',
-      challenge: 'Most relationship apps rely on aggressive streak penalties, cluttered social feeds, or ad-supported business models that clash with intimate communication. For long-distance couples and Indian audiences in particular, common gaps include rigid single-timezone resets, lack of Hinglish support, privacy leaks inside push notification previews, and high friction when pairing two partner accounts.',
-      approach: 'Working alongside Amit Mehta, we designed the product around low-pressure daily rituals, symmetric privacy, and effortless onboarding (Google Sign-In paired with a WhatsApp invite code or link). Core interactions—daily questions, photo prompts, and all eight two-player games—follow a server-enforced blind-reveal state machine so neither partner sees an answer until both respond. Sensitive notes use masked push payloads and screenshot-restricted ephemeral media, while a non-punitive weekly Love Jar rewards shared consistency without penalizing missed days.',
+      summary: 'A private Android app where couples share daily questions, games, notes, and memories in English or Hinglish.',
+      challenge: 'Many couples apps rely on stressful streaks, ads, or cluttered feeds. Long-distance and Indian couples also face fixed time zones, no Hinglish support, and notifications that reveal private messages.',
+      approach: 'We designed low-pressure daily activities with privacy built in. Partners pair through Google Sign-In and a WhatsApp invite, and answers stay hidden until both respond. Notifications hide message content, and a weekly Love Jar rewards time together without punishing missed days.',
       highlights: [
-        { title: 'Mutual-Reveal Prompts & Games', text: 'Daily relationship questions, side-by-side photo prompts, custom AMA guesses, shared drawings, and eight five-tap couple games unlocked only after both partners submit.' },
-        { title: 'Sealed Notes & View-Once Media', text: 'Threaded love notes delivered inside sealed envelopes, scheduled Open-When notes, reply quoting, and screenshot-restricted view-once photos for sensitive exchanges.' },
-        { title: 'Rate-Limited Haptics & Long Distance', text: 'Press-and-hold touch signals (hug, kiss, miss you) capped at one buzz per hour to avoid notification fatigue, plus selectable shared time zones for partners in different cities.' },
-        { title: 'Non-Punitive Love Jar Retention', text: 'Replaces anxiety-driven streaks with daily stars and gold stars earned through shared activity, sealing each Sunday onto a keepsake shelf alongside Love Road milestones.' },
-        { title: 'Android Widgets, Memories & Map', text: 'Home-screen widgets for latest hugs, days together, favourite photos, and live partner doodles—paired with memory albums, date countdowns, bucket lists, and a shared map.' },
-        { title: 'Hinglish Localization & Privacy', text: 'Independent per-partner English or Hinglish language settings, content-free push notifications, zero advertising, India-resident data storage, and self-serve in-app account deletion.' }
+        { title: 'Questions & Games', text: 'Daily prompts and eight two-player games reveal answers only after both partners respond.' },
+        { title: 'Private Notes & Photos', text: 'Send sealed love notes and view-once photos with screenshot protection.' },
+        { title: 'Widgets & Memories', text: 'Keep hugs, photos, and shared memories on your home screen and map.' },
+        { title: 'Hinglish & Privacy', text: 'Each partner chooses English or Hinglish, with no ads and data stored in India.' }
       ],
       results: [
-        { metric: 'Live', label: 'Published on Google Play Store' },
-        { metric: '8 Games', label: 'Two-player blind-reveal game suite' },
-        { metric: 'India', label: 'Resident storage, zero ads & no data sales' }
+        { metric: 'Android', label: 'Live on Google Play' },
+        { metric: '8 Games', label: 'Played together' },
+        { metric: 'Ad-Free', label: 'Data stored in India' }
       ],
-      stack: ['Android Mobile App', 'Blind-Reveal State Sync', 'Google Sign-In & WhatsApp Invites', 'Home-Screen Widgets', 'English / Hinglish i18n', 'Privacy-First Backend'],
+      stack: ['Android App', 'Real-Time Sync', 'Google Sign-In', 'WhatsApp Invites', 'Home-Screen Widgets', 'English & Hinglish'],
       liveUrl: 'https://play.google.com/store/apps/details?id=com.pookielove.app'
     },
     {
       slug: 'tia-insure-platform',
-      title: 'TIA Insure — Bringing Industrial Insurance Operations Into One Digital Ecosystem',
+      title: 'TIA Insure — Insurance Operations Platform',
       category: 'Web & Mobile',
       industry: 'Insurance & Finance',
-      subtitle: 'Web Management Panel · Android App · Automation',
+      subtitle: 'Web Panel · Android App',
       year: '2026',
       client: 'TIA Infotech',
-      role: 'Product Engineering Partner · w3share Dev Team',
-      duration: 'Web & Android · Live',
+      role: 'Product Engineering · W3share Dev Team',
+      status: 'Live',
       isPublicLive: true,
       liveUrl: 'https://tiainfotech.com',
       liveLabel: 'Visit tiainfotech.com',
@@ -330,250 +328,92 @@ window.PORTFOLIO_DATA = {
       gallery: [
         './assets/images/tia-cover.jpg?v=1'
       ],
-      summary: 'A centralized industrial insurance ecosystem uniting a comprehensive web management panel and the TIA Insure Android application—replacing scattered Excel workflows with streamlined policy quotations, agent coordination, client record management, and business analytics.',
-      challenge: 'Before TIA Insure, growing industrial insurance operations depended on dozens of disconnected Excel spreadsheets. Managing policy details, running repetitive quotation calculations, tracking client records, and coordinating agents across multiple files was slow, error-prone, and offered limited centralized visibility into business performance.',
-      approach: 'We studied TIA Infotech’s real day-to-day workflows and analyzed dozens of existing spreadsheets before architecting one unified digital ecosystem. By pairing a full-featured web management panel with the TIA Insure Android app, we delivered centralized policy and quotation management, structured agent and client records, mobile field access away from the office, and consolidated productivity analytics.',
+      summary: 'A web panel and Android app that replaced scattered spreadsheets for industrial insurance quotes, agents, and clients.',
+      challenge: 'TIA Infotech ran its insurance operations across dozens of Excel files. Quotes were calculated by hand, client records were scattered, and managers had little visibility into performance.',
+      approach: 'We studied those spreadsheets and turned their rules into one system. A web panel handles policies, quotes, agents, and analytics, while the Android app lets agents work in the field.',
       highlights: [
-        { title: 'Spreadsheet-to-System Migration', text: 'Analyzed dozens of existing industrial insurance Excel files to codify complex policy rules, occupancy categories, locations, and calculation workflows into structured software.' },
-        { title: 'Streamlined Quotation Engine', text: 'Replaces manual spreadsheet math with fast, repeatable quotation workflows across industrial policy calculators including Fire, Business, and IAR policies.' },
-        { title: 'Web Admin & Control Panel', text: 'Centralized back-office dashboard covering user administration, occupancy and location masters, plans, subscriptions, quotations, billing, policy add-ons, and email history.' },
-        { title: 'TIA Insure Android App', text: 'Puts essential quotation generation, history lookup, and policy operations directly inside field agents’ and managers’ hands—anywhere outside the office.' },
-        { title: 'Agent & Client Management', text: 'Organizes partner agents, role permissions, client accounts, and historical records in one searchable system instead of fragmented files.' },
-        { title: 'Business & Productivity Analytics', text: 'Consolidates calculation volumes, calculator usage, active users, and plan distribution into clear dashboards for faster operational decisions.' }
+        { title: 'Quote Calculator', text: 'Generate repeatable quotes for Fire, Business, and IAR policies.' },
+        { title: 'Web Admin Panel', text: 'Manage users, plans, subscriptions, quotes, and billing in one place.' },
+        { title: 'Android App', text: 'Agents can create quotes and look up history from the field.' },
+        { title: 'Business Analytics', text: 'Track quote volume, active users, and plan usage.' }
       ],
       results: [
-        { metric: 'Web + App', label: 'Unified management panel & Android app' },
-        { metric: 'Live', label: 'Published on Google Play & web' },
-        { metric: 'Zero', label: 'Scattered spreadsheet handoffs required' }
+        { metric: 'Web + App', label: 'Admin panel and Android app' },
+        { metric: 'Live', label: 'On the web and Google Play' },
+        { metric: 'Centralized', label: 'Replaced scattered spreadsheets' }
       ],
-      stack: ['Insurance Automation', 'Policy Quotation Engine', 'Web Admin Panel', 'Android Application', 'Agent & Client Management', 'Business Analytics']
+      stack: ['Insurance Automation', 'Quote Calculator', 'Web Admin Panel', 'Android App', 'Agent Management', 'Analytics']
     },
     {
       slug: 'leadserra-whatsapp-crm',
-      title: 'Leadserra — Turning WhatsApp Conversations Into a Structured Sales & Lead Management System',
+      title: 'Leadserra — WhatsApp Sales CRM',
       category: 'SaaS · CRM',
       industry: 'Sales & Marketing',
-      subtitle: 'WhatsApp Business API · Multi-Agent CRM · Automation',
+      subtitle: 'WhatsApp Business API · CRM',
       year: '2026',
-      client: 'TMD Software Pvt. Ltd. (Leadserra)',
-      role: 'Lead Project Developer · TMD Software Pvt. Ltd.',
-      duration: 'Web SaaS · Live',
+      client: 'TMD Software Pvt. Ltd.',
+      role: 'Lead Project Developer',
+      status: 'Live',
       isPublicLive: true,
       liveUrl: 'https://www.leadserra.com/',
       liveLabel: 'Visit leadserra.com',
       galleryLayout: 'web',
       image: './assets/images/leadserra-cover.jpg?v=1',
       gallery: ['./assets/images/leadserra-cover.jpg?v=1'],
-      summary: 'A centralized multi-user CRM platform that brings WhatsApp Business communication, website enquiries, lead assignment, sales pipelines, and performance monitoring together—turning fragmented conversations into a structured conversion workflow.',
-      challenge: 'Businesses relying heavily on WhatsApp often face scattered conversations across individual phones, missed enquiries without structured follow-ups, fragmented customer histories, manual agent coordination, disconnected website lead sources, and poor visibility into sales progress and team performance.',
-      approach: 'Approaching Leadserra as a complete SaaS product rather than a simple messaging integration, we architected it across three core layers: Lead Acquisition (capturing enquiries from websites and connected channels), Lead Operations (centralized lead records, agent assignment, and WhatsApp conversations), and Business Intelligence (activity, conversion, and productivity monitoring).',
+      summary: 'A team CRM that brings WhatsApp conversations and website enquiries into one sales pipeline.',
+      challenge: 'Teams selling on WhatsApp often have chats spread across personal phones. Enquiries get missed, follow-ups are inconsistent, and managers can’t see how sales are progressing.',
+      approach: 'I built Leadserra as a full SaaS product in three parts: capturing leads from WhatsApp and websites, assigning and managing them across a team, and reporting on activity and conversions.',
       highlights: [
-        { title: 'WhatsApp Business API Integration', text: 'Integrates WhatsApp Business communication directly into the CRM so teams manage customer conversations inside one shared, centralized environment.' },
-        { title: 'Multi-Agent Management', text: 'Role-based multi-user workspace where employees collaborate, handle assigned prospects, and coordinate customer follow-ups without overlapping accounts.' },
-        { title: 'Website Lead Capture', text: 'Captures enquiries from connected website forms and funnels them directly into the CRM workflow alongside messaging leads.' },
-        { title: 'Centralized Lead Management', text: 'Structured lead records combining contact information, full conversation history, lead stages, and sales progress in one place.' },
-        { title: 'Lead Distribution & Assignment', text: 'Organized workflows for assigning incoming enquiries across team members so every prospect has clear ownership and accountability.' },
-        { title: 'Sales Pipeline & Performance', text: 'Structured progression from first enquiry to follow-up and conversion, backed by consolidated dashboards for team productivity and revenue tracking.' }
+        { title: 'Shared WhatsApp Inbox', text: 'Teams handle customer conversations together inside the CRM.' },
+        { title: 'Website Lead Capture', text: 'Website enquiries flow straight into the same pipeline.' },
+        { title: 'Lead Assignment', text: 'Each enquiry is assigned to a team member with clear ownership.' },
+        { title: 'Pipeline & Reporting', text: 'Follow leads to conversion and track team performance.' }
       ],
       results: [
-        { metric: 'Unified', label: 'Conversations, leads & website enquiries' },
-        { metric: 'Multi-Agent', label: 'Role-based team CRM workspace' },
-        { metric: 'Live SaaS', label: 'Built & deployed at TMD Software Pvt. Ltd.' }
+        { metric: 'One Inbox', label: 'WhatsApp and website leads' },
+        { metric: 'Multi-User', label: 'Role-based team access' },
+        { metric: 'Live SaaS', label: 'Built at TMD Software' }
       ],
-      stack: ['SaaS Product Engineering', 'WhatsApp Business API', 'Multi-User RBAC', 'Website Lead Capture', 'Sales Pipeline & Automation', 'Business Analytics']
+      stack: ['SaaS Platform', 'WhatsApp Business API', 'User Roles', 'Lead Capture', 'Sales Pipeline', 'Analytics']
     },
     {
       slug: 'drugventory-pharmacy-pms',
-      title: 'Drugventory — Simplified Web-Based Pharmacy Management & POS System',
+      title: 'Drugventory — Pharmacy Management & POS',
       category: 'SaaS · POS',
       industry: 'Healthcare',
-      subtitle: 'Pharmacy PMS · Inventory & Billing · Web SaaS',
+      subtitle: 'Pharmacy POS · Inventory',
       year: '2026',
-      client: 'Drugventory (Vishal Kumar, Owner)',
-      role: 'Product Engineering Partner · w3share Dev Team',
-      duration: 'Custom Web SaaS',
+      client: 'Drugventory',
+      role: 'Product Engineering · W3share Dev Team',
+      status: 'Delivered',
       galleryLayout: 'web',
       logo: './assets/images/logo-drugventory.png',
       logoAlt: 'Drugventory logo',
       logoStyle: 'wordmark-light',
       image: './assets/images/drugventory-cover.jpg?v=1',
       gallery: ['./assets/images/drugventory-cover.jpg?v=1'],
-      summary: 'A streamlined, dark-mode-first Pharmacy Management & POS web application built for independent and mid-sized pharmacies—unifying fast counter billing, batch and expiry tracking, supplier payables, and daily financial reporting without legacy desktop bloat.',
-      challenge: 'Independent pharmacies often rely on outdated desktop software that slows down peak-hour billing, buries low-stock and near-expiry alerts, and requires heavy staff training. Tracking daily sales, purchase orders, receivables (AR), payables (AP), and estimated gross profit meant juggling disconnected spreadsheets and paper registers.',
-      approach: 'We engineered Drugventory strictly around the client’s real counter workflow—replacing cluttered menus with a focused, high-contrast dark-mode workspace suited for 10–12 hour pharmacy shifts. Every screen maps cleanly across Dashboard, Operations (Inventory, Purchases, Parties), and Finance (Reports, Accounts), keeping critical billing, stock risk, and cash-position numbers one click away.',
+      summary: 'A simple web app for pharmacies to handle billing, stock, expiry alerts, and daily accounts.',
+      challenge: 'Older pharmacy software slowed down billing, hid low-stock and expiry warnings, and took time to learn. Sales, purchases, and balances were still tracked in spreadsheets and paper registers.',
+      approach: 'We designed Drugventory around the counter workflow, with a calm dark interface suited to long shifts. Billing, stock alerts, and cash figures are always one click away.',
       highlights: [
-        { title: 'Command-Center Overview', text: 'Real-time KPI cards covering Today’s Sales, Today’s Purchases, Estimated Gross Profit, and Payables—paired with transaction comparisons, cash-position views, and live stock-alert badges.' },
-        { title: 'High-Speed Billing & POS', text: 'Counter-focused checkout supporting batch selection, customer lookup, discounts, GST calculation, multiple payment modes (Cash, Card, Digital Pay), and instant Sales History lookups and returns.' },
-        { title: 'Inventory & Batch Control', text: 'Centralized medicine catalog tracking manufacturers, batch numbers, expiry dates, and stock counts with automated visual alerts for critical expiry risks and reorder thresholds.' },
-        { title: 'Purchases & Supplier Parties', text: 'Streamlined purchase-order logging connected directly to live inventory quantities and accounts payable, alongside a dedicated Parties directory for vendor balances and order histories.' },
-        { title: 'Finance, Accounts & Daily Closing', text: 'Clear tracking of accounts receivable (AR), accounts payable (AP), daily sales revenue, and gross profit estimates—eliminating manual end-of-day tallying across registers and spreadsheets.' },
-        { title: 'Dark-Mode Operational Design', text: 'Low-glare charcoal and slate UI with crisp status badges (risk, healthy, action) designed for tablet and desktop counters so new staff onboard rapidly with minimal training.' }
+        { title: 'Daily Overview', text: 'See today’s sales, purchases, profit, and payables at a glance.' },
+        { title: 'Fast Billing', text: 'Check out with batch selection, discounts, GST, and multiple payment modes.' },
+        { title: 'Stock & Expiry Alerts', text: 'Track batches and get alerts for low stock and near-expiry medicines.' },
+        { title: 'Accounts & Closing', text: 'Track supplier balances and close the day without manual tallying.' }
       ],
       results: [
-        { metric: 'Unified', label: 'POS billing, stock & daily closing in one app' },
-        { metric: 'Proactive', label: 'Live low-stock & near-expiry batch alerts' },
-        { metric: 'Cloud Web', label: 'Monitor sales & payables remotely anytime' }
+        { metric: 'All-in-One', label: 'Billing, stock, and accounts' },
+        { metric: 'Alerts', label: 'Low stock and near expiry' },
+        { metric: 'Web-Based', label: 'Access from desktop or tablet' }
       ],
-      stack: ['Web SaaS (Desktop & Tablet)', 'Pharmacy POS & GST Billing', 'Batch & Expiry Tracking', 'Supplier & AP/AR Ledger', 'Financial Reporting', 'Dark-Mode Operational UI']
-    }
-  ],
-
-  skills: [
-    { name: 'Backend Engineering & REST APIs (Node / Python)', value: 95 },
-    { name: 'Full Stack Web (Next.js, React, TypeScript)', value: 92 },
-    { name: 'AI, MCP, RAG & OCR Automation', value: 88 },
-    { name: 'Databases, AWS, Linux & Nginx Deployment', value: 84 }
-  ],
-
-  interviews: [
-    {
-      id: 'interview-1',
-      title: 'Why Direct Freelance Teams Outperform Traditional Agencies',
-      show: 'w3share Talks · Episode 01',
-      duration: '04:12',
-      durationSec: 252,
-      date: 'November 2026',
-      image: './assets/images/interview-1.jpg',
-      summary: 'Nitesh shares how removing account managers and agency overhead delivers stronger engineering at nominal, transparent cost.',
-      transcript: [
-        { time: '00:00', speaker: 'Host', text: 'Welcome! Today Nitesh Yadav breaks down why founders increasingly choose specialist freelance collectives.' },
-        { time: '00:48', speaker: 'Nitesh', text: 'When a client explains a workflow directly to the backend engineer, nothing gets lost in translation—and the bill drops dramatically.' },
-        { time: '01:55', speaker: 'Host', text: 'How do you maintain agency-level reliability as a lean team?' },
-        { time: '02:40', speaker: 'Nitesh', text: 'Strict API contracts, weekly working demos, clean database modeling, and senior ownership all the way to deployment.' },
-        { time: '03:32', speaker: 'Nitesh', text: 'Clients pay for working software and business clarity—not office rent or middlemen.' }
-      ]
-    },
-    {
-      id: 'interview-2',
-      title: 'Bringing MCP & Agentic AI Into Real CRM Workflows',
-      show: 'Backend & AI Notes · Session 08',
-      duration: '03:45',
-      durationSec: 225,
-      date: 'September 2026',
-      image: './assets/images/interview-2.jpg',
-      summary: 'Practical lessons on connecting CRMs to AI assistants using Model Context Protocol (MCP) and OCR automation safely.',
-      transcript: [
-        { time: '00:00', speaker: 'Host', text: 'What makes MCP different from just bolting a chatbot onto a CRM?' },
-        { time: '00:52', speaker: 'Nitesh', text: 'MCP exposes well-defined, permission-scoped tools so AI assistants read accurate live context and act safely.' },
-        { time: '01:48', speaker: 'Nitesh', text: 'Combine that with OCR card scanning and WhatsApp API webhooks, and teams cut hours of manual data entry every week.' },
-        { time: '02:55', speaker: 'Host', text: 'What is the biggest mistake teams make with AI projects?' },
-        { time: '03:15', speaker: 'Nitesh', text: 'Starting with the model instead of the business workflow. Reliable data models always come first.' }
-      ]
-    },
-    {
-      id: 'interview-3',
-      title: 'Scaling WhatsApp Business API CRMs for Global Clients',
-      show: 'Engineering Stories · Episode 05',
-      duration: '05:06',
-      durationSec: 306,
-      date: 'July 2026',
-      image: './assets/images/interview-3.jpg',
-      summary: 'Behind the architecture of Leadserra, Alumetal (Brazil), and UNINQ University (USA) CRM workflows.',
-      transcript: [
-        { time: '00:00', speaker: 'Host', text: 'How do you adapt CRM architectures across different countries and industries?' },
-        { time: '01:12', speaker: 'Nitesh', text: 'Understand the real operations first—whether it is metal plate sales in Brazil or admissions in Florida.' },
-        { time: '02:28', speaker: 'Nitesh', text: 'Role-based permissions, resilient webhook processing, and clean PostgreSQL schemas keep every system adaptable.' },
-        { time: '03:50', speaker: 'Host', text: 'What advice do you give startups building their first custom CRM?' },
-        { time: '04:22', speaker: 'Nitesh', text: 'Ship the core lead-to-followup loop cleanly first, test with real staff daily, then layer automation on top.' }
-      ]
-    }
-  ],
-
-  awards: [
-    {
-      id: 'award-1',
-      title: 'WhatsApp CRM Engineering Highlight',
-      org: 'w3share Showcase',
-      year: '2026',
-      project: 'Leadserra — WhatsApp Business API CRM',
-      image: './assets/images/awward-1.jpg',
-      description: 'Recognized for building resilient webhook-driven messaging and lead pipelines positioned against major SaaS platforms.'
-    },
-    {
-      id: 'award-2',
-      title: 'AI & MCP Integration Spotlight',
-      org: 'Product Engineering Review',
-      year: '2026',
-      project: 'MCP Integrations for CRM Platforms',
-      image: './assets/images/awward-2.jpg',
-      description: 'Highlighted for clean, permission-scoped Model Context Protocol tooling connecting live CRM records to AI assistants.'
-    },
-    {
-      id: 'award-3',
-      title: 'International CRM Delivery',
-      org: 'Global Client Delivery',
-      year: '2025',
-      project: 'Alumetal (Brazil) & UNINQ (USA)',
-      image: './assets/images/awward-3.jpg',
-      description: 'Trusted to engineer role-based business workflows and communication systems across India, Brazil, and the United States.'
-    }
-  ],
-
-  exhibitions: [
-    {
-      id: 'ex-1',
-      type: 'image',
-      title: 'CRM Architecture & Data Modeling',
-      venue: 'w3share Engineering Showcase',
-      date: 'October 2026',
-      image: './assets/images/exhibition-1.jpg',
-      description: 'Structured relational schemas and role-based workflow diagrams behind Leadserra, Alumetal, and UNINQ CRMs.'
-    },
-    {
-      id: 'ex-2',
-      type: 'video',
-      title: 'MCP & Agentic AI Demo Reel',
-      venue: 'AI Automation Lab',
-      date: 'August 2026',
-      duration: '02:30',
-      durationSec: 150,
-      image: './assets/images/exhibition-2.jpg',
-      description: 'Walkthrough preview showcasing structured AI assistant tool calls and OCR-to-CRM extraction pipelines.'
-    },
-    {
-      id: 'ex-3',
-      type: 'audio',
-      title: 'Focus Soundscape — Builder Edition',
-      venue: 'w3share Dev Team Studio',
-      date: 'June 2026',
-      duration: '01:48',
-      durationSec: 108,
-      artist: 'w3share Dev Team',
-      image: './assets/images/exhibition-3.jpg',
-      description: 'Calm ambient Web Audio synth loop generated right in your browser for deep coding and design sessions.'
-    },
-    {
-      id: 'ex-4',
-      type: 'image',
-      title: 'WhatsApp Business API Pipelines',
-      venue: 'Messaging Systems Archive',
-      date: 'April 2026',
-      image: './assets/images/exhibition-4.jpg',
-      description: 'Webhook handling, template orchestration, and real-time inbox sync flows powering modern customer follow-ups.'
-    },
-    {
-      id: 'ex-5',
-      type: 'image',
-      title: 'Performance & Lighthouse Audits',
-      venue: 'Web Craft Standards',
-      date: 'February 2026',
-      image: './assets/images/exhibition-5.jpg',
-      description: 'Zero-bloat vanilla JS and Next.js builds optimized for fast loading on mobile networks worldwide.'
-    },
-    {
-      id: 'ex-6',
-      type: 'image',
-      title: 'Shopify & Mobile Prototyping',
-      venue: 'Product Sprints',
-      date: 'December 2025',
-      image: './assets/images/exhibition-6.jpg',
-      description: 'Snapshots from Shopify MVP apps, order tracking flows, and responsive mobile UX validations.'
+      stack: ['Web App', 'POS & GST Billing', 'Batch & Expiry Tracking', 'Supplier Accounts', 'Financial Reports', 'Dark Interface']
     }
   ],
 
   testimonials: [
     {
       id: 'testi-damicore',
+      category: 'Web & SaaS',
       quote: "It's been a really good experience working with the W3share team. They're always there whenever we have questions or need help, and they genuinely take the time to understand what we're trying to build. Special thanks to Nitesh, who's been really supportive, understands the product well, and always tries to find the right solution. Good people to work with, reliable, and focused on delivering value. I'm genuinely happy with their work and would happily recommend them.",
       name: 'Karan Verma',
       role: 'Founder, Damicore',
@@ -586,18 +426,20 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: 'testi-pookielove',
+      category: 'Mobile Apps',
       quote: "Partnering with Nitesh and the W3share team on PookieLove made building a thoughtful, privacy-first couple app genuinely smooth. They cared about the details—from the blind-reveal games and sealed notes to Hinglish support and reliable daily performance—and always stayed proactive with the right product solutions.",
-      name: 'Karan Verma',
+      name: 'Inderjeet Sharma',
       role: 'Creator, PookieLove',
       website: 'https://play.google.com/store/apps/details?id=com.pookielove.app',
       websiteLabel: 'Google Play Store',
       caseStudyUrl: '#/projects/pookielove-couple-app',
       caseStudyLabel: 'PookieLove Case Study →',
-      avatar: './assets/images/client-karan-verma.svg',
+      avatar: './assets/images/client-inderjeet-sharma.svg',
       rating: 5
     },
     {
       id: 'testi-drugventory',
+      category: 'Web & SaaS',
       quote: "Drugventory gave our pharmacy exactly what we needed—fast counter billing, clear low-stock and expiry alerts, and simple daily accounts without the clutter of old desktop software. Nitesh and the W3share team understood our workflow right away and delivered a clean system our staff picked up immediately.",
       name: 'Vishal Kumar',
       role: 'Owner, Drugventory',
@@ -605,7 +447,28 @@ window.PORTFOLIO_DATA = {
       caseStudyLabel: 'Drugventory Case Study →',
       avatar: './assets/images/client-vishal-kumar.svg',
       rating: 5
+    },
+    {
+      id: 'testi-artilloit',
+      category: 'Freelance',
+      quote: "Nitesh is a reliable and trusted developer for freelance work. We can count on him to understand our requirements, communicate clearly, and deliver quality work on time. He has become our go-to source whenever we need dependable development support.",
+      name: 'Suraj Parsad',
+      role: 'Founder & CEO, Artilloit Solutions Pvt Ltd',
+      website: 'https://in.linkedin.com/company/artilloit-solutions-pvt-ltd',
+      websiteLabel: 'LinkedIn',
+      avatar: './assets/images/client-suraj-parsad.svg',
+      rating: 5
     }
+  ],
+
+  // Share a client's code with them so they can submit a review.
+  reviewClients: [
+    { code: 'DAM-7K2Q', project: 'damicore-freelance-os', company: 'Damicore', category: 'Web & SaaS' },
+    { code: 'POO-4M9X', project: 'pookielove-couple-app', company: 'PookieLove', category: 'Mobile Apps' },
+    { code: 'TIA-8R3L', project: 'tia-insure-platform', company: 'TIA Insure', category: 'Web & SaaS' },
+    { code: 'LEA-5T6W', project: 'leadserra-whatsapp-crm', company: 'Leadserra', category: 'Web & SaaS' },
+    { code: 'DRU-2H8N', project: 'drugventory-pharmacy-pms', company: 'Drugventory', category: 'Web & SaaS' },
+    { code: 'ART-9C4P', company: 'Artilloit Solutions Pvt Ltd', category: 'Freelance' }
   ],
 
   team: [
@@ -619,7 +482,8 @@ window.PORTFOLIO_DATA = {
       featured: true,
       socials: [
         { icon: 'logo-linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/nitesh-yadav-49859827b' },
-        { icon: 'mail-outline', label: 'Email', url: 'mailto:write.niteshyadav@gmail.com' }
+        { icon: 'mail-outline', label: 'Email', url: 'mailto:write.niteshyadav@gmail.com' },
+        { icon: 'document-text-outline', label: 'Resume', url: '#/cv' }
       ]
     },
     {
@@ -655,9 +519,9 @@ window.PORTFOLIO_DATA = {
     name: 'Nitesh Yadav',
     title: 'Full Stack Developer | Backend Engineer | AI & Automation',
     email: 'write.niteshyadav@gmail.com',
-    phone: '+91 6239049899',
+    phone: '+91 62390 49899',
     phoneHref: 'tel:+916239049899',
-    location: 'Chandigarh, Punjab, India',
+    location: 'Punjab, India',
     linkedin: 'https://www.linkedin.com/in/nitesh-yadav-49859827b',
     summary: 'Full Stack Developer with 4+ years of software development experience building business applications, backend platforms, CRM systems and API-driven products. Strong backend engineering focus with the ability to understand business workflows and turn operational requirements into reliable software solutions. Experienced in JavaScript/TypeScript, Node.js, Next.js, Python, relational and NoSQL databases, third-party integrations and cloud deployment. Builds AI-enabled capabilities including Model Context Protocol (MCP) integrations, OCR-based card recognition, RAG workflows and agentic AI integrations for CRM platforms.',
     skillGroups: [

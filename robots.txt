@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Replace with your live production domain after deployment
-Sitemap: https://w3share.dev/sitemap.xml
+Sitemap: https://developers.w3share.in/sitemap.xml
