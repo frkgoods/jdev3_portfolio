@@ -597,18 +597,6 @@ window.PORTFOLIO_DATA = {
       rating: 5
     },
     {
-      id: 'testi-tia-insure',
-      quote: "Working with Nitesh and the W3share team helped us move our industrial insurance operations out of scattered spreadsheets into one reliable ecosystem. From policy quotations on the web panel to the TIA Insure Android app for our team on the move, everything is faster, clearer, and far easier to manage.",
-      name: 'Vaneet Bansal',
-      role: 'Founder & CBO, Absolute Risk Care',
-      website: 'https://tiainfotech.com',
-      websiteLabel: 'tiainfotech.com',
-      caseStudyUrl: '#/projects/tia-insure-platform',
-      caseStudyLabel: 'TIA Insure Case Study →',
-      avatar: './assets/images/client-vaneet-bansal.jpg?v=1',
-      rating: 5
-    },
-    {
       id: 'testi-drugventory',
       quote: "Drugventory gave our pharmacy exactly what we needed—fast counter billing, clear low-stock and expiry alerts, and simple daily accounts without the clutter of old desktop software. Nitesh and the W3share team understood our workflow right away and delivered a clean system our staff picked up immediately.",
       name: 'Vishal Kumar',
