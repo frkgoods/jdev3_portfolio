@@ -448,7 +448,10 @@
   function initInquiryPopup(options = {}) {
     const INITIAL_DELAY_MS = Number(options.initialDelayMs) || 8000;
     const REPEAT_INTERVAL_MS = Number(options.repeatIntervalMs) || 60000;
+    const MAX_CLOSES_BEFORE_MUTE = 2; // Auto-suppress after closing more than 2 times (on the 3rd close)
     const SESSION_DONE_KEY = 'w3share_inquiry_submitted_v1';
+    const DISMISSED_KEY = 'w3share_inquiry_dismissed_v1';
+    const CLOSE_COUNT_KEY = 'w3share_inquiry_close_count_v1';
 
     let timerId = null;
     let isOpen = false;
@@ -463,6 +466,35 @@
       }
     };
 
+    const isDismissed = () => {
+      try {
+        return localStorage.getItem(DISMISSED_KEY) === '1';
+      } catch {
+        return false;
+      }
+    };
+
+    const isSuppressed = () => isSubmitted() || isDismissed();
+
+    const getCloseCount = () => {
+      try {
+        const val = parseInt(localStorage.getItem(CLOSE_COUNT_KEY) || '0', 10);
+        return Number.isFinite(val) && val > 0 ? val : 0;
+      } catch {
+        return 0;
+      }
+    };
+
+    const incrementCloseCount = () => {
+      const next = getCloseCount() + 1;
+      try {
+        localStorage.setItem(CLOSE_COUNT_KEY, String(next));
+      } catch {
+        /* ignore private mode storage errors */
+      }
+      return next;
+    };
+
     const markSubmitted = () => {
       try {
         sessionStorage.setItem(SESSION_DONE_KEY, '1');
@@ -471,8 +503,17 @@
       }
     };
 
+    const markDismissed = () => {
+      try {
+        localStorage.setItem(DISMISSED_KEY, '1');
+      } catch {
+        /* ignore private mode storage errors */
+      }
+      clearTimeout(timerId);
+    };
+
     const shouldDefer = () => {
-      if (isSubmitted() || isOpen) return true;
+      if (isSuppressed() || isOpen) return true;
       // Don't stack over another modal or lightbox
       if (document.body.classList.contains('modal-open')) return true;
       // Don't interrupt users already on the Quote or Book Consultation page
@@ -488,7 +529,7 @@
 
     const schedule = (delayMs) => {
       clearTimeout(timerId);
-      if (isSubmitted()) return;
+      if (isSuppressed()) return;
       timerId = setTimeout(() => {
         if (shouldDefer()) {
           schedule(REPEAT_INTERVAL_MS);
@@ -498,7 +539,7 @@
       }, delayMs);
     };
 
-    const closePopup = (reschedule = true) => {
+    const closePopup = (reason = 'dismiss') => {
       if (!backdrop || !isOpen) return;
       isOpen = false;
       backdrop.classList.remove('active');
@@ -506,7 +547,27 @@
       if (lastFocused && typeof lastFocused.focus === 'function') {
         try { lastFocused.focus({ preventScroll: true }); } catch {}
       }
-      if (reschedule && !isSubmitted()) {
+
+      if (reason === 'submitted') {
+        clearTimeout(timerId);
+        return;
+      }
+
+      if (reason === 'never') {
+        markDismissed();
+        showToast("Got it — we won't show this again.", 'checkmark-outline');
+        return;
+      }
+
+      // User closed via X, backdrop, Escape, or "Maybe later"
+      const count = incrementCloseCount();
+      if (count > MAX_CLOSES_BEFORE_MUTE) {
+        markDismissed();
+        showToast("Got it — we won't show this again.", 'checkmark-outline');
+        return;
+      }
+
+      if (!isSuppressed()) {
         schedule(REPEAT_INTERVAL_MS);
       }
     };
@@ -587,6 +648,9 @@
               </button>
               <button type="button" class="inquiry-popup-later" data-inquiry-close>Maybe later</button>
             </div>
+            <div class="inquiry-popup-dismiss-row">
+              <button type="button" class="inquiry-popup-never" data-inquiry-never>Don&rsquo;t show this again</button>
+            </div>
             <div class="form-status" data-inquiry-status role="status" aria-live="polite"></div>
           </form>
         </div>`;
@@ -594,13 +658,17 @@
       document.body.appendChild(backdrop);
 
       backdrop.addEventListener('click', (e) => {
+        if (e.target.closest('[data-inquiry-never]')) {
+          closePopup('never');
+          return;
+        }
         if (e.target === backdrop || e.target.closest('[data-inquiry-close]')) {
-          closePopup(true);
+          closePopup('dismiss');
         }
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && isOpen) closePopup(true);
+        if (e.key === 'Escape' && isOpen) closePopup('dismiss');
       });
 
       const form = backdrop.querySelector('[data-inquiry-popup-form]');
@@ -686,6 +754,16 @@
         statusEl.textContent = 'Sending your inquiry...';
 
         try {
+          const popupPayload = {
+            source: 'popup',
+            need,
+            name,
+            email,
+            phone: phone || '',
+            pageUrl: window.location.href,
+            message
+          };
+          const adminSave = submitToAdmin(popupPayload);
           const res = await fetch(cfg.endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -702,6 +780,7 @@
             })
           });
           const json = await res.json().catch(() => ({}));
+          await adminSave;
           if (!res.ok || json.success === false) {
             throw new Error(json.message || 'Could not send inquiry.');
           }
@@ -711,7 +790,7 @@
           form.querySelector('.phone-field-group')?.classList.remove('has-value');
           statusEl.textContent = 'Thank you! Your inquiry has been sent.';
           showToast('Inquiry sent! I will reply within 24 hours.', 'checkmark-circle-outline');
-          setTimeout(() => closePopup(false), 1200);
+          setTimeout(() => closePopup('submitted'), 1200);
         } catch (err) {
           statusEl.textContent = `Could not send: ${err.message || 'Network error'}. Please try again.`;
           showToast('Failed to send inquiry.', 'alert-circle-outline');
@@ -738,7 +817,9 @@
     };
 
     window.PortfolioUI_openInquiry = openPopup;
-    schedule(INITIAL_DELAY_MS);
+    if (!isSuppressed()) {
+      schedule(INITIAL_DELAY_MS);
+    }
   }
 
   /* ---- Cookie / Storage Consent Banner ---- */
@@ -816,10 +897,25 @@
     });
   }
 
+  /* ---- Optional Backend Intake Helper (safe no-op on static hosts) ---- */
+  async function submitToAdmin(payload) {
+    try {
+      const res = await fetch('/api/public/submissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
   window.PortfolioUI = {
     STORAGE_KEYS,
     utils,
     showToast,
+    submitToAdmin,
     animateProgressBars,
     initTilt,
     initCursor,

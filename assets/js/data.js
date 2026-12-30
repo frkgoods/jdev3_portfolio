@@ -218,6 +218,53 @@ window.PORTFOLIO_DATA = {
 
   projects: [
     {
+      slug: 'laavooce-brand-experience',
+      title: 'LĀĀVOOCĒ — The Story Still in Shadow',
+      category: '3D Experience',
+      industry: 'Fashion & Streetwear',
+      subtitle: 'Upcoming Suspense · Animated 3D Site',
+      year: '2026',
+      client: 'LĀĀVOOCĒ',
+      role: 'Product Engineer & Creative Direction · w3share Dev Team',
+      status: 'Delivered',
+      duration: 'Upcoming Suspense 3D Landing Page',
+      isPublicLive: true,
+      liveUrl: 'https://laavooce.vercel.app/',
+      liveLabel: 'Visit laavooce.vercel.app',
+      galleryLayout: 'web',
+      logo: './assets/images/logo-laavooce.png?v=2',
+      logoAlt: 'LĀĀVOOCĒ logo',
+      logoStyle: 'wordmark-dark',
+      image: './assets/images/laavooce-cover.jpg?v=2',
+      gallery: [
+        './assets/images/laavooce-hero.jpg?v=1',
+        './assets/images/laavooce-cut.jpg?v=1',
+        './assets/images/laavooce-whisper.jpg?v=1',
+        './assets/images/laavooce-story.jpg?v=1',
+        './assets/images/laavooce-fragments.jpg?v=1',
+        './assets/images/laavooce-chapters.jpg?v=1',
+        './assets/images/laavooce-countdown.jpg?v=1',
+        './assets/images/laavooce-ticket.jpg?v=1'
+      ],
+      summary: 'An upcoming suspense, animated 3D landing page for a streetwear label — built to tease the first oversized T-shirt drop through shadow, motion, and three unfolding chapters instead of a conventional online store.',
+      challenge: 'Launching a new streetwear label with a standard product grid would spoil the mystery and exclusivity of its limited 300-piece first drop. The page needed to build anticipation ahead of launch, feel like an atmospheric 3D reveal rather than a catalog, and turn curious visitors into early listeners waiting for the drop.',
+      approach: 'We prepared custom 3D garment assets in Blender and brought them to the web with Three.js and GSAP. Black charcoal surfaces and vivid red accents frame an interactive 3D showcase with scroll-driven camera motion, oversized typography, subtle grain textures, blurred shadow fragments, and ambient sound controls—revealing the story slowly from Whisper to Rumour to Voice.',
+      highlights: [
+        { title: 'Suspenseful 3D Hero Reveal', text: 'Opens in darkness with “The greatest story is still trapped in shadow,” staging a Blender-crafted oversized tee rendered in real time with Three.js, dramatic lighting, and GSAP entrance timelines.' },
+        { title: 'Interactive 3D Garment Story', text: 'Scroll-choreographed GSAP transitions rotate and frame the 3D model across four story beats: The Cut (oversized silhouette), The Mark (puff-print branding), The Cloth (heavy cotton), and The Whisper (limited batch of 300 pieces).' },
+        { title: 'Fragments From the Shadow', text: 'A hover-and-drag reveal section lets visitors brush aside blurred layers to glimpse concealed visuals—keeping the upcoming drop intentionally unfinished and mysterious.' },
+        { title: 'Three Chapters. One Story.', text: 'Paces the teaser campaign across Chapter I — The Whisper (initial hints), Chapter II — The Rumour (closer look), and Chapter III — The Voice (final reveal).' },
+        { title: 'Join the Journey — Waitlist Ticket', text: 'Closes with an interactive waitlist ticket where early visitors sign up to join the journey and claim their spot ahead of the final drop reveal.' },
+        { title: 'Motion, Sound & Dark Atmosphere', text: 'Scroll-driven transitions, ambient audio controls, deep charcoal surfaces, and vivid red highlights combine into one cohesive, suspense-driven 3D landing experience.' }
+      ],
+      results: [
+        { metric: 'Delivered', label: 'Upcoming suspense 3D landing page' },
+        { metric: '3 Chapters', label: 'Whisper · Rumour · Voice teaser' },
+        { metric: '300 Pieces', label: 'Limited first-drop narrative' }
+      ],
+      stack: ['Blender', 'Three.js', 'GSAP', 'WebGL', 'Scroll Animations', 'Interactive Reveals', 'Audio Controls', 'Dark Editorial UI']
+    },
+    {
       slug: 'damicore-freelance-os',
       title: 'Damicore — Freelancer Business Platform',
       category: 'SaaS',

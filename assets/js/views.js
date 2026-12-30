@@ -332,9 +332,22 @@
           const existing = u.getStored(ui.STORAGE_KEYS.reviews, []).filter((r) => r.clientCode !== client.code);
           existing.push(review);
           u.setStored(ui.STORAGE_KEYS.reviews, existing);
+          fetch('/api/public/reviews/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              code: client.code,
+              name: reviewer,
+              role: review.role,
+              quote: text,
+              rating: review.rating
+            })
+          }).then((r) => {
+            if (r.ok) ui.showToast('Review submitted for approval!');
+          }).catch(() => {});
           ui.closeModal();
           onAdded();
-          ui.showToast('Review added! (Saved locally)');
+          ui.showToast('Review received! Thank you.');
         });
 
         setTimeout(() => code.focus(), 50);
@@ -959,6 +972,9 @@
       const rebuildClones = () => {
         clearClones();
         const visible = getOriginalItems().filter((el) => !el.classList.contains('is-hidden'));
+        const controls = root.querySelector('.slider-controls');
+        slider.classList.toggle('is-single', visible.length === 1);
+        controls?.classList.toggle('is-hidden', visible.length <= 1);
         if (visible.length >= 2) {
           visible.forEach((el) => {
             const clone = el.cloneNode(true);
@@ -1233,6 +1249,14 @@
 
         try {
           let emailed = false;
+          const adminSaved = ui.submitToAdmin ? ui.submitToAdmin({
+            source: 'contact',
+            name: payload.name,
+            email: payload.email,
+            phone: payload.phone === '—' ? '' : payload.phone,
+            pageUrl: window.location.href,
+            message: payload.message
+          }) : Promise.resolve(false);
           if (hasKey) {
             const res = await fetch(wf.endpoint || 'https://api.web3forms.com/submit', {
               method: 'POST',
@@ -1256,6 +1280,7 @@
             }
             emailed = true;
           }
+          await adminSaved;
 
           form.reset();
           statusEl.className = 'form-status show success';
@@ -1845,7 +1870,7 @@
             </div>
             ${p.logo
               ? `<div class="case-hero-visual">
-                  <div class="case-hero-logo-wrap ${p.logoStyle === 'mark-light' ? 'is-mark-light' : p.logoStyle === 'wordmark-light' ? 'is-wordmark-light' : 'is-app-icon'}">
+                  <div class="case-hero-logo-wrap ${p.logoStyle === 'mark-light' ? 'is-mark-light' : p.logoStyle === 'wordmark-light' ? 'is-wordmark-light' : p.logoStyle === 'wordmark-dark' ? 'is-wordmark-dark' : 'is-app-icon'}">
                     <img src="${u.escapeHtml(p.logo)}" alt="${u.escapeHtml(p.logoAlt || p.client + ' logo')}" class="case-hero-logo" decoding="async">
                   </div>
                   ${p.logoName ? `<p class="case-hero-logo-caption">${u.escapeHtml(p.logoName)}</p>` : ''}
@@ -2244,6 +2269,22 @@
 
       try {
         let emailed = false;
+        const adminSaved = ui.submitToAdmin ? ui.submitToAdmin({
+          source: 'quote',
+          name,
+          email,
+          need: est.services.join(', '),
+          budget: `$${est.total.toLocaleString()}–$${est.high.toLocaleString()}`,
+          timeline: speedMap[form.querySelector('input[name="speed"]:checked')?.value || 'relaxed'].label,
+          pageUrl: window.location.href,
+          message: messageText,
+          payload: {
+            services: est.services,
+            scope: scopeMap[form.querySelector('input[name="scope"]:checked')?.value || 'standard'].label,
+            estimateLow: est.total,
+            estimateHigh: est.high
+          }
+        }) : Promise.resolve(false);
         if (hasKey) {
           const res = await fetch(wf.endpoint || 'https://api.web3forms.com/submit', {
             method: 'POST',
@@ -2268,6 +2309,7 @@
           if (!res.ok || !json.success) throw new Error(json.message || 'Could not send quote email.');
           emailed = true;
         }
+        await adminSaved;
 
         statusEl.className = 'form-status show success';
         statusEl.textContent = emailed
@@ -2590,29 +2632,75 @@
     const againBtn = root.querySelector('[data-book-again]');
     if (!daysEl || !slotsEl || !form) return;
 
-    const SLOTS = [
-      { label: '10:00 AM', hour: 10, min: 0 },
-      { label: '11:00 AM', hour: 11, min: 0 },
-      { label: '12:00 PM', hour: 12, min: 0 },
-      { label: '02:00 PM', hour: 14, min: 0 },
-      { label: '03:30 PM', hour: 15, min: 30 },
-      { label: '05:00 PM', hour: 17, min: 0 },
-      { label: '06:30 PM', hour: 18, min: 30 },
-      { label: '08:00 PM', hour: 20, min: 0 }
+    const DEFAULT_SLOTS = [
+      '10:00 AM', '11:00 AM', '12:00 PM',
+      '2:00 PM', '3:00 PM', '4:00 PM', '5:00 PM', '6:00 PM'
     ];
+
+    const parseSlot = (raw) => {
+      const label = String(raw || '').trim();
+      const m = label.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+      if (!m) return { label, hour: 10, min: 0 };
+      let hour = Number(m[1]) % 12;
+      if (m[3].toUpperCase() === 'PM') hour += 12;
+      return { label, hour, min: Number(m[2]) };
+    };
+
+    const normSlot = (raw) => String(raw || '').replace(/\s*IST\s*$/i, '').replace(/^0(?=\d:)/, '').trim().toLowerCase();
+
+    const toIsoDate = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
+    let avail = {
+      workingDays: [1, 2, 3, 4, 5, 6],
+      slots: DEFAULT_SLOTS.map(parseSlot),
+      blockedDates: new Set(),
+      bookedByDate: {},
+      timezone: 'IST (UTC+05:30)'
+    };
+
+    const isDayAvailable = (d) => {
+      if (d < today) return false;
+      if (!avail.workingDays.includes(d.getDay())) return false;
+      if (avail.blockedDates.has(toIsoDate(d))) return false;
+      return true;
+    };
+
+    const getBookedSet = (d) => {
+      const list = avail.bookedByDate[toIsoDate(d)] || [];
+      return new Set(list.map(normSlot));
+    };
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    // Default to next available working day (tomorrow, skipping Sunday)
-    const defaultDate = new Date(today);
-    defaultDate.setDate(defaultDate.getDate() + 1);
-    if (defaultDate.getDay() === 0) defaultDate.setDate(defaultDate.getDate() + 1);
+    const findNextAvailableDay = (from) => {
+      const d = new Date(from);
+      for (let i = 0; i < 60; i += 1) {
+        if (isDayAvailable(d)) return d;
+        d.setDate(d.getDate() + 1);
+      }
+      return d;
+    };
+
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const defaultDate = findNextAvailableDay(tomorrow);
 
     let viewYear = defaultDate.getFullYear();
     let viewMonth = defaultDate.getMonth();
     let selectedDate = new Date(defaultDate);
-    let selectedSlot = SLOTS[1];
+    let selectedSlot = avail.slots[1] || avail.slots[0];
+
+    const pickFirstOpenSlot = () => {
+      const booked = getBookedSet(selectedDate);
+      const open = avail.slots.find((s) => !booked.has(normSlot(s.label)));
+      if (open) selectedSlot = open;
+    };
 
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -2624,17 +2712,22 @@
 
     const syncSummary = () => {
       if (selDateEl) selDateEl.textContent = formatFullDate(selectedDate);
-      if (selTimeEl) selTimeEl.textContent = `${selectedSlot.label} IST`;
+      if (selTimeEl) selTimeEl.textContent = selectedSlot ? `${selectedSlot.label} IST` : 'No slot available';
     };
 
     const renderSlots = () => {
-      slotsEl.innerHTML = SLOTS.map((sl) => {
-        const active = sl.label === selectedSlot.label;
-        return `<button type="button" class="book-slot-btn${active ? ' active' : ''}" role="radio" aria-checked="${active}" data-slot-label="${sl.label}">${sl.label}</button>`;
+      const booked = getBookedSet(selectedDate);
+      if (selectedSlot && booked.has(normSlot(selectedSlot.label))) {
+        selectedSlot = avail.slots.find((s) => !booked.has(normSlot(s.label))) || null;
+      }
+      slotsEl.innerHTML = avail.slots.map((sl) => {
+        const isBooked = booked.has(normSlot(sl.label));
+        const active = !isBooked && selectedSlot && sl.label === selectedSlot.label;
+        return `<button type="button" class="book-slot-btn${active ? ' active' : ''}" role="radio" aria-checked="${active}" data-slot-label="${sl.label}"${isBooked ? ' disabled aria-label="' + sl.label + ' (Booked)"' : ''}>${sl.label}${isBooked ? ' (Booked)' : ''}</button>`;
       }).join('');
-      slotsEl.querySelectorAll('[data-slot-label]').forEach((btn) => {
+      slotsEl.querySelectorAll('[data-slot-label]:not(:disabled)').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const found = SLOTS.find((s) => s.label === btn.dataset.slotLabel);
+          const found = avail.slots.find((s) => s.label === btn.dataset.slotLabel);
           if (!found) return;
           selectedSlot = found;
           renderSlots();
@@ -2666,19 +2759,18 @@
 
       for (let day = 1; day <= totalDays; day += 1) {
         const d = new Date(viewYear, viewMonth, day);
-        const isPast = d < today;
-        const isSunday = d.getDay() === 0;
-        const isDisabled = isPast || isSunday;
+        const available = isDayAvailable(d);
+        const isDisabled = !available;
         const isToday = isSameDay(d, today);
         const isSelected = isSameDay(d, selectedDate);
         const cls = [
           'book-day-btn',
           isToday ? 'is-today' : '',
           isSelected ? 'is-selected' : '',
-          isSunday ? 'is-sunday' : ''
+          !available && d >= today ? 'is-sunday' : ''
         ].filter(Boolean).join(' ');
         cells.push(
-          `<button type="button" class="${cls}" data-day="${day}"${isDisabled ? ' disabled' : ''} aria-label="${formatFullDate(d)}${isSunday ? ' (Unavailable)' : ''}" aria-pressed="${isSelected}">${day}</button>`
+          `<button type="button" class="${cls}" data-day="${day}"${isDisabled ? ' disabled' : ''} aria-label="${formatFullDate(d)}${isDisabled ? ' (Unavailable)' : ''}" aria-pressed="${isSelected}">${day}</button>`
         );
       }
 
@@ -2686,10 +2778,36 @@
       daysEl.querySelectorAll('[data-day]:not(:disabled)').forEach((btn) => {
         btn.addEventListener('click', () => {
           selectedDate = new Date(viewYear, viewMonth, Number(btn.dataset.day));
+          pickFirstOpenSlot();
           renderCalendar();
+          renderSlots();
           syncSummary();
         });
       });
+    };
+
+    const loadAvailability = async () => {
+      try {
+        const res = await fetch('/api/public/availability', { headers: { Accept: 'application/json' } });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!json?.ok || !json.data) return;
+        const d = json.data;
+        if (Array.isArray(d.workingDays) && d.workingDays.length) avail.workingDays = d.workingDays.map(Number);
+        if (Array.isArray(d.slots) && d.slots.length) avail.slots = d.slots.map(parseSlot);
+        avail.blockedDates = new Set(Array.isArray(d.blockedDates) ? d.blockedDates : []);
+        avail.bookedByDate = d.bookedByDate && typeof d.bookedByDate === 'object' ? d.bookedByDate : {};
+        if (d.timezone) avail.timezone = d.timezone;
+        if (!isDayAvailable(selectedDate)) {
+          selectedDate = findNextAvailableDay(tomorrow);
+          viewYear = selectedDate.getFullYear();
+          viewMonth = selectedDate.getMonth();
+        }
+        pickFirstOpenSlot();
+        renderCalendar();
+        renderSlots();
+        syncSummary();
+      } catch {}
     };
 
     prevBtn?.addEventListener('click', () => {
@@ -2755,12 +2873,18 @@
       setErr(form.elements.description, okDesc ? '' : 'Please add a short description of your project or question.');
       if (!okDesc) valid = false;
 
+      if (!selectedSlot) {
+        statusEl.textContent = 'No time slots available for this date. Please pick another day.';
+        return;
+      }
+
       if (!valid) {
         statusEl.textContent = 'Please check the highlighted fields.';
         return;
       }
 
       const dateText = formatFullDate(selectedDate);
+      const isoDate = toIsoDate(selectedDate);
       const timeText = `${selectedSlot.label} IST`;
       const cfg = data.profile?.web3forms || {
         endpoint: 'https://api.web3forms.com/submit',
@@ -2775,6 +2899,19 @@
       statusEl.textContent = 'Sending your consultation request...';
 
       try {
+        const calendarUrl = buildGoogleCalUrl(selectedDate, selectedSlot, email, phone, description);
+        const adminSaved = ui.submitToAdmin ? ui.submitToAdmin({
+          source: 'consultation',
+          name: email.split('@')[0],
+          email,
+          phone,
+          preferredDate: dateText,
+          preferredTime: timeText,
+          timezone: avail.timezone || 'IST (UTC+05:30)',
+          pageUrl: window.location.href,
+          message: description,
+          payload: { calendarUrl, isoDate }
+        }) : Promise.resolve(false);
         const res = await fetch(cfg.endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -2790,15 +2927,18 @@
           })
         });
         const json = await res.json().catch(() => ({}));
+        await adminSaved;
         if (!res.ok || json.success === false) {
           throw new Error(json.message || 'Could not confirm booking.');
         }
+        if (!avail.bookedByDate[isoDate]) avail.bookedByDate[isoDate] = [];
+        avail.bookedByDate[isoDate].push(selectedSlot.label);
         form.hidden = true;
         if (confirmedEl) confirmedEl.hidden = false;
         if (confirmedTextEl) {
           confirmedTextEl.textContent = `Your request for ${dateText} at ${timeText} has been sent to Nitesh. I'll confirm via ${email} or ${phone}.`;
         }
-        if (gcalLink) gcalLink.href = buildGoogleCalUrl(selectedDate, selectedSlot, email, phone, description);
+        if (gcalLink) gcalLink.href = calendarUrl;
         ui.showToast('Consultation request sent!', 'checkmark-circle-outline');
       } catch (err) {
         statusEl.textContent = `Could not send booking: ${err.message || 'Network error'}. Please try again.`;
@@ -2815,11 +2955,15 @@
       statusEl.textContent = '';
       if (confirmedEl) confirmedEl.hidden = true;
       form.hidden = false;
+      pickFirstOpenSlot();
+      renderSlots();
+      syncSummary();
     });
 
     renderCalendar();
     renderSlots();
     syncSummary();
+    loadAvailability();
   }
 
   window.PortfolioViews = {

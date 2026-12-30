@@ -311,6 +311,35 @@
     updateHeaderAndSpy();
   }
 
+  /* ---- Optional live CMS hydration (falls back seamlessly to assets/js/data.js) ---- */
+  async function hydrateFromBackend() {
+    if (!window.fetch || !window.PORTFOLIO_DATA) return;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+    try {
+      const res = await fetch('/api/public/bootstrap', {
+        headers: { Accept: 'application/json' },
+        signal: ctrl?.signal
+      });
+      if (!res.ok) return;
+      const json = await res.json().catch(() => null);
+      if (!json || !json.ok || !json.data) return;
+      const d = json.data;
+      if (d.seo && Object.keys(d.seo).length) window.PORTFOLIO_DATA.seo = d.seo;
+      if (d.profile && Object.keys(d.profile).length) window.PORTFOLIO_DATA.profile = d.profile;
+      if (Array.isArray(d.services) && d.services.length) window.PORTFOLIO_DATA.services = d.services;
+      if (Array.isArray(d.projects) && d.projects.length) window.PORTFOLIO_DATA.projects = d.projects;
+      if (Array.isArray(d.testimonials)) window.PORTFOLIO_DATA.testimonials = d.testimonials;
+      if (Array.isArray(d.team) && d.team.length) window.PORTFOLIO_DATA.team = d.team;
+      if (d.resume && Object.keys(d.resume).length) window.PORTFOLIO_DATA.resume = d.resume;
+      navigate();
+    } catch {
+      /* Static hosting / offline — keep data.js untouched */
+    } finally {
+      if (t) clearTimeout(t);
+    }
+  }
+
   /* ---- Boot instantly ---- */
   document.body.classList.add('loaded');
   ui.bindGlobalEvents();
@@ -318,6 +347,7 @@
   ui.initCursor();
   window.addEventListener('hashchange', navigate);
   navigate();
+  hydrateFromBackend();
   setTimeout(() => ui.initCookieBanner(), 450);
   ui.initInquiryPopup({ initialDelayMs: 8000, repeatIntervalMs: 60000 });
 })();
