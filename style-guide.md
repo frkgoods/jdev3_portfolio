@@ -19,7 +19,7 @@ Ionicon
 
 ---
 
-## Colors
+## Colors -
 
 ### Background color
 
